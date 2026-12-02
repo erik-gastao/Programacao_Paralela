@@ -1,6 +1,6 @@
 # Manual — como criar as matrizes de entrada
 
-Duas formas de preencher `matriz_a.csv` e `matriz_b.csv`: manualmente ou com os scripts geradores.
+Duas formas de preencher `matriz_a.csv` e `matriz_b.csv`: manualmente ou com o script gerador `gerar_matriz.py`.
 
 ## Opção 1 — Script gerador (recomendado)
 

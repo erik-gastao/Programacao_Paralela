@@ -15,3 +15,6 @@ comp_openmp
 # Resultados gerados pelas execucoes
 resultado_*.csv
 *.part[0-9]*
+
+# Grafo de conhecimento (graphify)
+graphify-out/

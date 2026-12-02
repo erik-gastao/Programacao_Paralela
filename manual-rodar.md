@@ -64,7 +64,7 @@ Comparador sequencial (mesma comparação, sem paralelismo; baseline de tempo do
 wsl gcc -std=c11 -Wall -Wextra -O2 -o comp_sequencial comp_sequencial.c comparador.c matriz.c
 ```
 
-Os arquivos de código-fonte usam o prefixo `cod_` (`cod_sequencial.c`, `cod_fork.c`, `cod_pthreads.c`, `cod_openmp.c`) pra ficarem visivelmente agrupados no `ls`, separados de `matriz.c`/`matriz.h` (módulo de I/O compartilhado) e dos scripts Python. O comparador usa o prefixo `comp_` (`comp_sequencial.c`, `comp_fork.c`, `comp_pthreads.c`, `comp_openmp.c`), com a parte comum em `comparador.c`/`comparador.h`. Os binários compilados mantêm o mesmo prefixo. Gera binários ELF, só rodam dentro do WSL (não dá duplo-clique no Windows).
+Os arquivos de código-fonte usam o prefixo `cod_` (`cod_sequencial.c`, `cod_fork.c`, `cod_pthreads.c`, `cod_openmp.c`) pra ficarem visivelmente agrupados no `ls`, separados de `matriz.c`/`matriz.h` (módulo de I/O compartilhado) e do script Python (`gerar_matriz.py`). O comparador usa o prefixo `comp_` (`comp_sequencial.c`, `comp_fork.c`, `comp_pthreads.c`, `comp_openmp.c`), com a parte comum em `comparador.c`/`comparador.h`. Os binários compilados mantêm o mesmo prefixo. Gera binários ELF, só rodam dentro do WSL (não dá duplo-clique no Windows).
 
 ### Bônus pra apresentação: com/sem otimização
 
@@ -95,7 +95,7 @@ Cada execução:
 
 Os 4 `cod_*` travam cada worker num núcleo fixo (afinidade de CPU, `preparar_afinidade`/`fixar_worker` em `matriz.c`): primeiro um por núcleo físico (CPUs 0, 2, 4, …), depois as irmãs de SMT. O sequencial fica na CPU 0. Isso tira a migração entre núcleos dentro do Linux, mas no WSL2 o Windows ainda escalona as CPUs virtuais, então o tempo continua variando entre execuções: rodar cada caso várias vezes e anotar a mediana (ou o mínimo), com o notebook na tomada e em modo de alto desempenho.
 
-Todos os binários paralelos (`cod_*` e `comp_*`) perguntam ao iniciar `Numero de threads (Enter = 16):` (ou `Numero de processos` no fork). Digitar o número (testes: 2, 4, 8, 16) e Enter; Enter vazio usa um por núcleo. A pergunta acontece antes da leitura dos CSVs, fora do tempo medido. Também dá pra passar direto como argumento, sem pergunta (ex.: `./cod_openmp 4`), útil pra rodar em sequência num script.
+Os binários paralelos (`cod_fork`, `cod_pthreads`, `cod_openmp`, `comp_fork`, `comp_pthreads`, `comp_openmp`) perguntam ao iniciar `Numero de threads (Enter = N):` (ou `Numero de processos` no fork), onde N é o número de CPUs lógicas (16 nesta máquina). Digitar o número (1 a 1024; testes: 2, 4, 8, 16) e Enter; Enter vazio usa o N mostrado. `cod_sequencial` e `comp_sequencial` não perguntam. A pergunta acontece antes da leitura dos CSVs, fora do tempo medido. Também dá pra passar direto como argumento, sem pergunta (ex.: `./cod_openmp 4`), útil pra rodar em sequência num script; argumento inválido (`0`, `abc`, `4x`, > 1024) aborta com erro em vez de rodar com outro valor.
 
 ## 4. Verificar corretude (comparador paralelo)
 
@@ -131,7 +131,7 @@ wsl bash rodar_testes.sh 1000 2000    # só os tamanhos indicados
 wsl env REPETICOES=3 bash rodar_testes.sh  # outra quantidade de repetições (padrão 5)
 ```
 
-Cada configuração (programa + threads + N) roda 5 vezes, e o tempo considerado é a **mediana**, pra diminuir o efeito da variação entre execuções.
+Cada configuração (programa + threads + N) roda `$REPETICOES` vezes (padrão 5), e o tempo considerado é a **mediana**, pra diminuir o efeito da variação entre execuções.
 
 Pra cada N: gera as matrizes com `gerar_matriz.py`, roda `cod_sequencial` e depois `cod_fork`, `cod_pthreads` e `cod_openmp` com 2, 4, 8 e 16 threads. Quando as multiplicações de todos os N terminam, roda `comp_sequencial` e depois `comp_fork`, `comp_pthreads` e `comp_openmp` com 2, 4, 8 e 16 threads, sobre os resultados de cada N. Os comparadores conferem os `resultado_*.csv` da última execução de cada método, a de 16 threads (última repetição).
 

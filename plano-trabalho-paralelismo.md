@@ -28,7 +28,7 @@ O mesmo problema (multiplicação de matrizes) será implementado em **três ver
 
 Também será mantida uma **versão sequencial** da multiplicação, em um arquivo separado e único, servindo de baseline de comparação de tempo de execução contra as três versões paralelas. Como o algoritmo sequencial não muda entre as comparações, não há necessidade de duplicá-lo dentro dos três arquivos paralelos.
 
-Cada método terá seu **próprio arquivo de código-fonte** (sequencial, Fork, Pthreads, OpenMP — quatro arquivos no total). Cada arquivo deve, ao final da execução, imprimir a métrica de tempo de execução daquela versão (medindo apenas a etapa da multiplicação, não a leitura do CSV, para manter a comparação justa entre os quatro), e também salvar a matriz resultado em um arquivo CSV próprio (`resultado_sequencial.csv`, `resultado_fork.csv`, `resultado_pthreads.csv`, `resultado_openmp.csv`). A comparação de desempenho entre os quatro será feita manualmente na apresentação, sem necessidade de um script automatizado de comparação de tempos.
+Cada método terá seu **próprio arquivo de código-fonte** (sequencial, Fork, Pthreads, OpenMP — quatro arquivos no total). Cada arquivo deve, ao final da execução, imprimir a métrica de tempo de execução daquela versão (medindo apenas a etapa da multiplicação, não a leitura do CSV, para manter a comparação justa entre os quatro), e também salvar a matriz resultado em um arquivo CSV próprio (`resultado_sequencial.csv`, `resultado_fork.csv`, `resultado_pthreads.csv`, `resultado_openmp.csv`). A coleta dos tempos é automatizada por `rodar_testes.sh` (mediana de várias execuções, em `testes/resumo.csv`); a análise e a comparação de desempenho entre os quatro são feitas manualmente na apresentação.
 
 ### Estratégia de divisão do trabalho
 
@@ -55,7 +55,7 @@ Os testes de desempenho são feitos com N = 1000, 2000, 3000 e 4000; o comparado
 
 ## Entregáveis
 
-1. Todos os arquivos de código-fonte (as quatro versões: sequencial, Fork, Pthreads, OpenMP, e o comparador paralelo nas três ferramentas)
+1. Todos os arquivos de código-fonte (as quatro versões: sequencial, Fork, Pthreads, OpenMP, e o comparador nas três ferramentas mais a versão sequencial `comp_sequencial.c`)
 2. Slides (se houver apresentação)
 3. ADR (Architecture Decision Record) documentando as decisões de implementação, incluindo:
    - Escolha do problema (multiplicação de matrizes) e justificativa

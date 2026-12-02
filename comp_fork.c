@@ -2,6 +2,16 @@
 
 /* Comparador paralelo com fork (processos).
 
+   Os avisos no main mostram onde cada trecho comeca e termina:
+     INICIO/FIM TRECHO SEQUENCIAL -> so o processo pai executa;
+     INICIO/FIM TRECHO PARALELO   -> varios processos filhos executam ao
+                                     mesmo tempo.
+
+   Ordem dos trechos no main:
+     1. SEQUENCIAL: le os CSVs, divide em blocos, cria a area compartilhada;
+     2. PARALELO:   cada filho compara um bloco de linhas; pai espera todos;
+     3. SEQUENCIAL: soma as contagens parciais, imprime o relatorio.
+
    Processos nao compartilham memoria por padrao: depois do fork() o filho
    tem uma COPIA do espaco de enderecos do pai. Isso serve para LER as
    matrizes (referencia e resultados, carregadas antes do fork, chegam aos
@@ -24,21 +34,28 @@
 #include "comparador.h"
 
 int main(int argc, char *argv[]) {
+    /* >>>>>>>>>> INICIO TRECHO SEQUENCIAL <<<<<<<<<< */
+
     /* Numero de processos: pedido no terminal (ou primeiro argumento);
        Enter vazio usa um por nucleo disponivel. */
     long nucleos = sysconf(_SC_NPROCESSORS_ONLN);
     int num_processos = ler_num_workers(argc, argv, "processos", (nucleos > 0) ? (int)nucleos : 4);
 
+    /* Le referencia + 3 resultados ANTES do fork (filhos herdam por COW). */
     Resultado resultados[NUM_METODOS];
     Matriz referencia = carregar_resultados(resultados);
 
+    /* Nao criar mais processos do que linhas. */
     if (num_processos > referencia.linhas) num_processos = referencia.linhas;
 
+    /* Decomposicao: um bloco contiguo de linhas por processo. */
     Bloco *blocos = malloc(num_processos * sizeof(Bloco));
     if (!blocos) { perror("malloc"); exit(1); }
     dividir_em_blocos(referencia.linhas, num_processos, blocos);
 
-    /* Slot do processo p: parciais[p * NUM_METODOS .. p * NUM_METODOS + 2]. */
+    /* Memoria compartilhada para os filhos devolverem as contagens.
+       Slot do processo p: parciais[p * NUM_METODOS .. p * NUM_METODOS + 2]
+       (um Contagem para cada metodo: fork, pthreads, openmp). */
     size_t tamanho_parciais = (size_t)num_processos * NUM_METODOS * sizeof(Contagem);
     Contagem *parciais = mmap(NULL, tamanho_parciais, PROT_READ | PROT_WRITE,
                               MAP_SHARED | MAP_ANONYMOUS, -1, 0);
@@ -51,6 +68,12 @@ int main(int argc, char *argv[]) {
     struct timespec inicio, fim;
     clock_gettime(CLOCK_MONOTONIC, &inicio);
 
+    /* >>>>>>>>>> FIM TRECHO SEQUENCIAL <<<<<<<<<<<<< */
+
+    /* >>>>>>>>>> INICIO TRECHO PARALELO <<<<<<<<<<<< */
+
+    /* pid == 0 -> filho: compara seu bloco, grava no seu slot, termina.
+       pid  > 0 -> pai: segue o laco criando o proximo filho. */
     for (int p = 0; p < num_processos; p++) {
         pid_t pid = fork();
         if (pid < 0) { perror("fork"); exit(1); }
@@ -72,7 +95,12 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    /* Juncao das contagens parciais (parte do trabalho, entra no tempo). */
+    /* >>>>>>>>>> FIM TRECHO PARALELO <<<<<<<<<<<<<<< */
+
+    /* >>>>>>>>>> INICIO TRECHO SEQUENCIAL <<<<<<<<<< */
+
+    /* Reducao manual: soma divergencias e pega o minimo da primeira
+       posicao divergente de todos os slots (entra no tempo medido). */
     Contagem total[NUM_METODOS];
     zerar_contagens(total);
     for (int p = 0; p < num_processos; p++) {
@@ -90,10 +118,13 @@ int main(int argc, char *argv[]) {
 
     printf("Comparador Fork (%d processos): %d resultados %dx%d vs sequencial -> tempo de comparacao: %.6f s\n",
            num_processos, NUM_METODOS, referencia.linhas, referencia.colunas, tempo_segundos);
+    /* Imprime veredito por metodo; codigo 0 = tudo consistente. */
     int codigo = reportar(referencia, resultados, total);
 
     munmap(parciais, tamanho_parciais);
     free(blocos);
     liberar_resultados(referencia, resultados);
     return codigo;
+
+    /* >>>>>>>>>> FIM TRECHO SEQUENCIAL <<<<<<<<<<<<< */
 }

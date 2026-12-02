@@ -2,6 +2,11 @@
 
 /* Comparador sequencial (baseline do comparador).
 
+   PROGRAMA TODO SEQUENCIAL: um unico processo/thread compara todas as
+   linhas. Nao ha nenhum trecho paralelo aqui. O aviso "TRECHO
+   PARALELIZADO NAS OUTRAS VERSOES" marca a comparacao, que
+   comp_fork/comp_pthreads/comp_openmp executam em paralelo.
+
    Mesma tarefa de comp_fork/comp_pthreads/comp_openmp: toma
    resultado_sequencial.csv como referencia e compara os outros 3 CSVs
    contra ele, celula a celula, com o mesmo criterio e o mesmo relatorio
@@ -16,14 +21,20 @@
 #include "comparador.h"
 
 int main(void) {
+    /* Le referencia + 3 resultados (fora da medicao de tempo). */
     Resultado resultados[NUM_METODOS];
     Matriz referencia = carregar_resultados(resultados);
 
     Contagem total[NUM_METODOS];
 
+    /* Mede so a comparacao: um "bloco" unico = linhas [0, total). */
     struct timespec inicio, fim;
     clock_gettime(CLOCK_MONOTONIC, &inicio);
+
+    /* >>>>> INICIO TRECHO PARALELIZADO NAS OUTRAS VERSOES (comparacao) <<<<< */
     comparar_linhas(referencia, resultados, 0, referencia.linhas, total);
+    /* >>>>> FIM TRECHO PARALELIZADO NAS OUTRAS VERSOES (comparacao) <<<<<<<< */
+
     clock_gettime(CLOCK_MONOTONIC, &fim);
 
     double tempo_segundos = (fim.tv_sec - inicio.tv_sec) +
@@ -31,6 +42,7 @@ int main(void) {
 
     printf("Comparador sequencial: %d resultados %dx%d vs sequencial -> tempo de comparacao: %.6f s\n",
            NUM_METODOS, referencia.linhas, referencia.colunas, tempo_segundos);
+    /* Imprime veredito por metodo; codigo 0 = tudo consistente. */
     int codigo = reportar(referencia, resultados, total);
 
     liberar_resultados(referencia, resultados);

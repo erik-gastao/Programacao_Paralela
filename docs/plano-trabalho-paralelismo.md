@@ -28,7 +28,7 @@ O mesmo problema (multiplicação de matrizes) será implementado em **três ver
 
 Também será mantida uma **versão sequencial** da multiplicação, em um arquivo separado e único, servindo de baseline de comparação de tempo de execução contra as três versões paralelas. Como o algoritmo sequencial não muda entre as comparações, não há necessidade de duplicá-lo dentro dos três arquivos paralelos.
 
-Cada método terá seu **próprio arquivo de código-fonte** (sequencial, Fork, Pthreads, OpenMP — quatro arquivos no total). Cada arquivo deve, ao final da execução, imprimir a métrica de tempo de execução daquela versão (medindo apenas a etapa da multiplicação, não a leitura do CSV, para manter a comparação justa entre os quatro), e também salvar a matriz resultado em um arquivo CSV próprio (`resultado_sequencial.csv`, `resultado_fork.csv`, `resultado_pthreads.csv`, `resultado_openmp.csv`). A coleta dos tempos é automatizada por `rodar_testes.sh` (mediana de várias execuções, em `testes/resumo.csv`); a análise e a comparação de desempenho entre os quatro são feitas manualmente na apresentação.
+Cada método terá seu **próprio arquivo de código-fonte** (sequencial, Fork, Pthreads, OpenMP — quatro arquivos no total). Cada arquivo deve, ao final da execução, imprimir a métrica de tempo de execução daquela versão (medindo apenas a etapa da multiplicação, não a leitura do CSV, para manter a comparação justa entre os quatro), e também salvar a matriz resultado em um arquivo CSV próprio (`resultado_sequencial.csv`, `resultado_fork.csv`, `resultado_pthreads.csv`, `resultado_openmp.csv`). A coleta dos tempos é automatizada por `scripts/rodar_testes.sh` (mediana de várias execuções, em `testes/resumo.csv`); a análise e a comparação de desempenho entre os quatro são feitas manualmente na apresentação.
 
 ### Estratégia de divisão do trabalho
 
@@ -40,8 +40,8 @@ Além das métricas de tempo, um comparador em C, também paralelo, confere se a
 
 - Toma `resultado_sequencial.csv` como referência e compara `resultado_fork.csv`, `resultado_pthreads.csv` e `resultado_openmp.csv` contra ela, célula a célula (tolerância 1e-9 relativa + absoluta).
 - As linhas são divididas em blocos contíguos entre os workers, igual à multiplicação; cada worker conta as divergências do seu bloco e as contagens são juntadas no final.
-- Implementado nas três ferramentas: `comp_fork.c` (contagens voltam por mmap), `comp_pthreads.c` (junção manual após join), `comp_openmp.c` (cláusula `reduction`). Parte comum em `comparador.h`/`comparador.c`.
-- Versão sequencial do comparador, `comp_sequencial.c`: mesma comparação e mesmo relatório, numa passada só sem divisão em blocos; baseline de tempo para os três comparadores paralelos.
+- Implementado nas três ferramentas: `src/comparador/fork.c` (contagens voltam por mmap), `src/comparador/pthreads.c` (junção manual após join), `src/comparador/openmp.c` (cláusula `reduction`). Parte comum em `src/comparador/comparador.h`/`comparador.c`.
+- Versão sequencial do comparador, `src/comparador/sequencial.c`: mesma comparação e mesmo relatório, numa passada só sem divisão em blocos; baseline de tempo para os três comparadores paralelos.
 - Reporta, para cada método: OK, divergente (quantas células e a primeira), dimensão errada ou arquivo não encontrado. Mede o próprio tempo de comparação.
 
 Os testes de desempenho são feitos com N = 1000, 2000, 3000 e 4000; o comparador deve dar "consistente" em cada N antes de os tempos serem considerados válidos.
@@ -55,7 +55,7 @@ Os testes de desempenho são feitos com N = 1000, 2000, 3000 e 4000; o comparado
 
 ## Entregáveis
 
-1. Todos os arquivos de código-fonte (as quatro versões: sequencial, Fork, Pthreads, OpenMP, e o comparador nas três ferramentas mais a versão sequencial `comp_sequencial.c`)
+1. Todos os arquivos de código-fonte (as quatro versões: sequencial, Fork, Pthreads, OpenMP, e o comparador nas três ferramentas mais a versão sequencial `src/comparador/sequencial.c`)
 2. Slides (se houver apresentação)
 3. ADR (Architecture Decision Record) documentando as decisões de implementação, incluindo:
    - Escolha do problema (multiplicação de matrizes) e justificativa

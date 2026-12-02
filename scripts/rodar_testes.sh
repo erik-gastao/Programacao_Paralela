@@ -3,9 +3,9 @@
 # 4 comparadores, guardando o comando ("prompt") e a saida de cada execucao.
 #
 # Uso (da raiz do projeto, pelo Windows):
-#   wsl bash rodar_testes.sh                 -> N = 1000 2000 3000 4000
-#   wsl bash rodar_testes.sh 1000 2000       -> so os tamanhos indicados
-#   wsl env REPETICOES=3 bash rodar_testes.sh -> outra quantidade de repeticoes
+#   wsl bash scripts/rodar_testes.sh                 -> N = 1000 2000 3000 4000
+#   wsl bash scripts/rodar_testes.sh 1000 2000       -> so os tamanhos indicados
+#   wsl env REPETICOES=3 bash scripts/rodar_testes.sh -> outra quantidade de repeticoes
 #
 # Cada configuracao (programa + threads + N) roda $REPETICOES vezes (padrao 5)
 # e o tempo considerado e a MEDIANA, pra diminuir o efeito da variacao entre
@@ -18,12 +18,12 @@
 #   execucoes.csv                 uma linha por execucao individual
 #
 # As matrizes e resultados ficam em $DIR_TRABALHO/N<tamanho>, fora do projeto:
-# os matriz_a.csv/matriz_b.csv da raiz nao sao tocados, e o disco do WSL e
+# os matriz_a.csv/matriz_b.csv de dados/ nao sao tocados, e o disco do WSL e
 # bem mais rapido que /mnt/c pros CSVs grandes (4000x4000 passa de 700 MB).
 
 set -u
 
-PROJETO="$(cd "$(dirname "$0")" && pwd)"
+PROJETO="$(cd "$(dirname "$0")/.." && pwd)"
 DIR_TRABALHO="${DIR_TRABALHO:-$HOME/trabalho1_testes}"
 DIR_LOGS="${DIR_LOGS:-$PROJETO/testes}"
 TAMANHOS=("$@")
@@ -133,20 +133,10 @@ executar() {
 }
 
 # ---------------------------------------------------------------- compilacao
-echo "== Compilando (gcc $CFLAGS) =="
+# Mesmo Makefile da compilacao manual, com binarios fora do projeto.
+echo "== Compilando (make, gcc $CFLAGS) =="
 BIN="$DIR_TRABALHO/bin"
-mkdir -p "$BIN"
-cd "$PROJETO" || exit 1
-set -e
-gcc $CFLAGS -o "$BIN/cod_sequencial" cod_sequencial.c matriz.c
-gcc $CFLAGS -o "$BIN/cod_fork" cod_fork.c matriz.c
-gcc $CFLAGS -o "$BIN/cod_pthreads" cod_pthreads.c matriz.c -pthread
-gcc $CFLAGS -fopenmp -o "$BIN/cod_openmp" cod_openmp.c matriz.c
-gcc $CFLAGS -o "$BIN/comp_sequencial" comp_sequencial.c comparador.c matriz.c
-gcc $CFLAGS -o "$BIN/comp_fork" comp_fork.c comparador.c matriz.c
-gcc $CFLAGS -pthread -o "$BIN/comp_pthreads" comp_pthreads.c comparador.c matriz.c
-gcc $CFLAGS -fopenmp -o "$BIN/comp_openmp" comp_openmp.c comparador.c matriz.c
-set +e
+make -C "$PROJETO" --no-print-directory BIN="$BIN" all || exit 1
 
 # ------------------------------------------------- fase 1: multiplicacoes
 for n in "${TAMANHOS[@]}"; do
@@ -158,7 +148,7 @@ for n in "${TAMANHOS[@]}"; do
 
     echo "== N=$n: gerando matrizes =="
     executar "$log" geracao "$n" gerar_matriz - 1 "echo $n | python3 gerar_matriz.py" \
-        bash -c "echo $n | python3 '$PROJETO/gerar_matriz.py'"
+        bash -c "echo $n | python3 '$PROJETO/scripts/gerar_matriz.py'"
 
     echo "== N=$n: multiplicacoes =="
     executar "$log" multiplicacao "$n" cod_sequencial 1 "$REPETICOES" "./cod_sequencial" "$BIN/cod_sequencial"

@@ -34,4 +34,4 @@ Grupos de até 3 integrantes.
 - Implementar **MPI e CUDA** (o enunciado pede um; fazemos os dois).
 - Problema: multiplicação de matrizes, reaproveitando o Trabalho 1 (sequencial = referência).
 - Refazer todas as medições (Sequencial, Fork, Pthreads, OpenMP, MPI, CUDA) e mostrar as métricas de todos os modelos na interface.
-- Projeto renomeado para "Programação Paralela" (repo/pasta `ProgramacaoParalela`).
+- Projeto renomeado para "Programação Paralela" (repo/pasta `Programacao_Paralela`).

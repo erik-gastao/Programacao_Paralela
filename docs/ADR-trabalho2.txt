@@ -63,7 +63,7 @@ Decisões
     (CUDA só com --cuda; nunca o driver, que é o do Windows).
 
 11. Nome: título "Programação Paralela"; pasta de dados fora do projeto em ~/programacao_paralela/.
-    Repositório e pasta do projeto: ProgramacaoParalela (GitHub não aceita acentos).
+    Repositório e pasta do projeto: Programacao_Paralela (GitHub não aceita acentos).
 
 12. Precisão float no CUDA (opcional): cod_cuda aceita um 3º argumento double|float (padrão
     double). Os kernels são templates C++, então double e float rodam o mesmo código. Objetivo:

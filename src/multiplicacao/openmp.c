@@ -59,8 +59,8 @@ int main(int argc, char *argv[]) {
     int num_threads = ler_num_workers(argc, argv, "threads", omp_get_max_threads());
 
     /* Leitura das entradas (fora da medicao de tempo). */
-    Matriz a = ler_matriz_csv("matriz_a.csv");
-    Matriz b = ler_matriz_csv("matriz_b.csv");
+    Matriz a = ler_entrada("matriz_a");
+    Matriz b = ler_entrada("matriz_b");
 
     if (a.colunas != b.linhas) {
         fprintf(stderr,
@@ -138,10 +138,12 @@ int main(int argc, char *argv[]) {
            threads_usadas, a.linhas, a.colunas, b.linhas, b.colunas, tempo_segundos);
     printf("OpenMP: escrevendo resultado em paralelo...\n");
 
-    /* Divide as linhas em uma parte de arquivo por thread. */
-    const char *arquivo_resultado = "resultado_openmp.csv";
+    /* Divide as linhas em um bloco por thread e cria o arquivo final ja no
+       tamanho certo (cada thread grava as suas linhas direto nele). */
+    const char *arquivo_resultado = "resultado_openmp.bin";
     Bloco *blocos = malloc(num_threads * sizeof(Bloco));
     dividir_em_blocos(c.linhas, num_threads, blocos);
+    criar_matriz_bin(arquivo_resultado, c.linhas, c.colunas);
 
     /* >>>>>>>>>> FIM TRECHO SEQUENCIAL <<<<<<<<<<<<< */
 
@@ -149,22 +151,17 @@ int main(int argc, char *argv[]) {
 
     /* Escrita. 'parallel for' = cria o time e divide o laco numa unica
        diretiva. O laco tem num_threads iteracoes e o time tem num_threads
-       threads: com schedule(static), cada thread grava exatamente uma
-       parte p. nome_parte e declarado dentro do laco -> privado de cada
-       thread. Barreira implicita no fim: todas as partes gravadas. */
+       threads: com schedule(static), cada thread grava exatamente um
+       bloco p, numa regiao diferente do arquivo (pwrite, sem disputa).
+       Barreira implicita no fim: todos os blocos gravados. */
     #pragma omp parallel for schedule(static)
     for (int p = 0; p < num_threads; p++) {
-        char nome_parte[64];
-        snprintf(nome_parte, sizeof(nome_parte), "%s.part%d", arquivo_resultado, p);
-        escrever_bloco_csv(nome_parte, c, blocos[p].inicio, blocos[p].fim);
+        escrever_bloco_bin(arquivo_resultado, c, blocos[p].inicio, blocos[p].fim);
     }
 
     /* >>>>>>>>>> FIM TRECHO PARALELO <<<<<<<<<<<<<<< */
 
     /* >>>>>>>>>> INICIO TRECHO SEQUENCIAL <<<<<<<<<< */
-
-    /* Junta part0, part1, ... na ordem e apaga as partes. */
-    concatenar_partes_csv(arquivo_resultado, arquivo_resultado, num_threads);
 
     printf("OpenMP: resultado escrito em '%s'\n", arquivo_resultado);
 

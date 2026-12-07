@@ -1,0 +1,1178 @@
+################################################################
+# Comparadores (resultado_sequencial.csv vs fork/pthreads/openmp/mpi/cuda da ultima execucao)
+# Matriz: 1000 x 1000
+# Data: 2026-12-06 22:10:19
+# CPU: Intel(R) Core(TM) i5-9400F CPU @ 2.90GHz, 6 CPUs logicas
+# GPU: NVIDIA GeForce RTX 2060, 12288 MiB
+# Compilacao: gcc -std=c11 -Wall -Wextra -O2 (+ -pthread / -fopenmp); ; Build cuda_13.3.r13.3/compiler.38244171_0
+# Pasta de execucao: /home/erikg/programacao_paralela/testes/N1000
+################################################################
+
+================================================================
+PROMPT: $ ./comp_sequencial   [execucao 1 de 5]
+----------------------------------------------------------------
+Comparador sequencial: 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.012845 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.556 s]
+
+================================================================
+PROMPT: $ ./comp_sequencial   [execucao 2 de 5]
+----------------------------------------------------------------
+Comparador sequencial: 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.011977 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.554 s]
+
+================================================================
+PROMPT: $ ./comp_sequencial   [execucao 3 de 5]
+----------------------------------------------------------------
+Comparador sequencial: 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.011711 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.558 s]
+
+================================================================
+PROMPT: $ ./comp_sequencial   [execucao 4 de 5]
+----------------------------------------------------------------
+Comparador sequencial: 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.011513 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.549 s]
+
+================================================================
+PROMPT: $ ./comp_sequencial   [execucao 5 de 5]
+----------------------------------------------------------------
+Comparador sequencial: 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.012652 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.550 s]
+
+****************************************************************
+RESUMO: $ ./comp_sequencial   (5 execucoes, 0 com erro)
+  tempos medidos (s): 0.012845 0.011977 0.011711 0.011513 0.012652
+  MEDIA tempo medido: 0.012140 s   (desvio padrao 0.000584)
+  mediana tempo medido: 0.011977 s   (min 0.011513 | max 0.012845)
+  mediana tempo total do processo: 0.554000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./comp_fork 2   [execucao 1 de 5]
+----------------------------------------------------------------
+Comparador Fork (2 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.009083 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.554 s]
+
+================================================================
+PROMPT: $ ./comp_fork 2   [execucao 2 de 5]
+----------------------------------------------------------------
+Comparador Fork (2 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.009861 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.555 s]
+
+================================================================
+PROMPT: $ ./comp_fork 2   [execucao 3 de 5]
+----------------------------------------------------------------
+Comparador Fork (2 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.010062 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.557 s]
+
+================================================================
+PROMPT: $ ./comp_fork 2   [execucao 4 de 5]
+----------------------------------------------------------------
+Comparador Fork (2 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.010186 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.557 s]
+
+================================================================
+PROMPT: $ ./comp_fork 2   [execucao 5 de 5]
+----------------------------------------------------------------
+Comparador Fork (2 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.010620 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.564 s]
+
+****************************************************************
+RESUMO: $ ./comp_fork 2   (5 execucoes, 0 com erro)
+  tempos medidos (s): 0.009083 0.009861 0.010062 0.010186 0.010620
+  MEDIA tempo medido: 0.009962 s   (desvio padrao 0.000565)
+  mediana tempo medido: 0.010062 s   (min 0.009083 | max 0.010620)
+  mediana tempo total do processo: 0.557000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./comp_fork 4   [execucao 1 de 5]
+----------------------------------------------------------------
+Comparador Fork (4 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.008580 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.558 s]
+
+================================================================
+PROMPT: $ ./comp_fork 4   [execucao 2 de 5]
+----------------------------------------------------------------
+Comparador Fork (4 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.007689 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.552 s]
+
+================================================================
+PROMPT: $ ./comp_fork 4   [execucao 3 de 5]
+----------------------------------------------------------------
+Comparador Fork (4 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.008413 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.560 s]
+
+================================================================
+PROMPT: $ ./comp_fork 4   [execucao 4 de 5]
+----------------------------------------------------------------
+Comparador Fork (4 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.008078 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.554 s]
+
+================================================================
+PROMPT: $ ./comp_fork 4   [execucao 5 de 5]
+----------------------------------------------------------------
+Comparador Fork (4 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.008459 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.593 s]
+
+****************************************************************
+RESUMO: $ ./comp_fork 4   (5 execucoes, 0 com erro)
+  tempos medidos (s): 0.008580 0.007689 0.008413 0.008078 0.008459
+  MEDIA tempo medido: 0.008244 s   (desvio padrao 0.000362)
+  mediana tempo medido: 0.008413 s   (min 0.007689 | max 0.008580)
+  mediana tempo total do processo: 0.558000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./comp_fork 6   [execucao 1 de 5]
+----------------------------------------------------------------
+Comparador Fork (6 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.008715 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.585 s]
+
+================================================================
+PROMPT: $ ./comp_fork 6   [execucao 2 de 5]
+----------------------------------------------------------------
+Comparador Fork (6 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.008300 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.556 s]
+
+================================================================
+PROMPT: $ ./comp_fork 6   [execucao 3 de 5]
+----------------------------------------------------------------
+Comparador Fork (6 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.007950 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.551 s]
+
+================================================================
+PROMPT: $ ./comp_fork 6   [execucao 4 de 5]
+----------------------------------------------------------------
+Comparador Fork (6 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.009167 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.560 s]
+
+================================================================
+PROMPT: $ ./comp_fork 6   [execucao 5 de 5]
+----------------------------------------------------------------
+Comparador Fork (6 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.008373 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.561 s]
+
+****************************************************************
+RESUMO: $ ./comp_fork 6   (5 execucoes, 0 com erro)
+  tempos medidos (s): 0.008715 0.008300 0.007950 0.009167 0.008373
+  MEDIA tempo medido: 0.008501 s   (desvio padrao 0.000461)
+  mediana tempo medido: 0.008373 s   (min 0.007950 | max 0.009167)
+  mediana tempo total do processo: 0.560000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./comp_fork 8   [execucao 1 de 5]
+----------------------------------------------------------------
+Comparador Fork (8 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.009588 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.557 s]
+
+================================================================
+PROMPT: $ ./comp_fork 8   [execucao 2 de 5]
+----------------------------------------------------------------
+Comparador Fork (8 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.009128 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.555 s]
+
+================================================================
+PROMPT: $ ./comp_fork 8   [execucao 3 de 5]
+----------------------------------------------------------------
+Comparador Fork (8 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.009261 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.560 s]
+
+================================================================
+PROMPT: $ ./comp_fork 8   [execucao 4 de 5]
+----------------------------------------------------------------
+Comparador Fork (8 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.009305 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.553 s]
+
+================================================================
+PROMPT: $ ./comp_fork 8   [execucao 5 de 5]
+----------------------------------------------------------------
+Comparador Fork (8 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.008591 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.553 s]
+
+****************************************************************
+RESUMO: $ ./comp_fork 8   (5 execucoes, 0 com erro)
+  tempos medidos (s): 0.009588 0.009128 0.009261 0.009305 0.008591
+  MEDIA tempo medido: 0.009175 s   (desvio padrao 0.000367)
+  mediana tempo medido: 0.009261 s   (min 0.008591 | max 0.009588)
+  mediana tempo total do processo: 0.555000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./comp_fork 16   [execucao 1 de 5]
+----------------------------------------------------------------
+Comparador Fork (16 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.013110 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.565 s]
+
+================================================================
+PROMPT: $ ./comp_fork 16   [execucao 2 de 5]
+----------------------------------------------------------------
+Comparador Fork (16 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.014444 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.587 s]
+
+================================================================
+PROMPT: $ ./comp_fork 16   [execucao 3 de 5]
+----------------------------------------------------------------
+Comparador Fork (16 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.013952 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.605 s]
+
+================================================================
+PROMPT: $ ./comp_fork 16   [execucao 4 de 5]
+----------------------------------------------------------------
+Comparador Fork (16 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.012636 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.579 s]
+
+================================================================
+PROMPT: $ ./comp_fork 16   [execucao 5 de 5]
+----------------------------------------------------------------
+Comparador Fork (16 processos): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.013229 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.574 s]
+
+****************************************************************
+RESUMO: $ ./comp_fork 16   (5 execucoes, 0 com erro)
+  tempos medidos (s): 0.013110 0.014444 0.013952 0.012636 0.013229
+  MEDIA tempo medido: 0.013474 s   (desvio padrao 0.000718)
+  mediana tempo medido: 0.013229 s   (min 0.012636 | max 0.014444)
+  mediana tempo total do processo: 0.579000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./comp_pthreads 2   [execucao 1 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (2 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.006798 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.579 s]
+
+================================================================
+PROMPT: $ ./comp_pthreads 2   [execucao 2 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (2 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.006729 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.549 s]
+
+================================================================
+PROMPT: $ ./comp_pthreads 2   [execucao 3 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (2 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.006541 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.549 s]
+
+================================================================
+PROMPT: $ ./comp_pthreads 2   [execucao 4 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (2 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.006578 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.550 s]
+
+================================================================
+PROMPT: $ ./comp_pthreads 2   [execucao 5 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (2 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.006387 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.577 s]
+
+****************************************************************
+RESUMO: $ ./comp_pthreads 2   (5 execucoes, 0 com erro)
+  tempos medidos (s): 0.006798 0.006729 0.006541 0.006578 0.006387
+  MEDIA tempo medido: 0.006607 s   (desvio padrao 0.000162)
+  mediana tempo medido: 0.006578 s   (min 0.006387 | max 0.006798)
+  mediana tempo total do processo: 0.550000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./comp_pthreads 4   [execucao 1 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (4 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.004216 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.548 s]
+
+================================================================
+PROMPT: $ ./comp_pthreads 4   [execucao 2 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (4 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.004127 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.543 s]
+
+================================================================
+PROMPT: $ ./comp_pthreads 4   [execucao 3 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (4 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.004100 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.542 s]
+
+================================================================
+PROMPT: $ ./comp_pthreads 4   [execucao 4 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (4 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.004620 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.542 s]
+
+================================================================
+PROMPT: $ ./comp_pthreads 4   [execucao 5 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (4 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.003923 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.545 s]
+
+****************************************************************
+RESUMO: $ ./comp_pthreads 4   (5 execucoes, 0 com erro)
+  tempos medidos (s): 0.004216 0.004127 0.004100 0.004620 0.003923
+  MEDIA tempo medido: 0.004197 s   (desvio padrao 0.000259)
+  mediana tempo medido: 0.004127 s   (min 0.003923 | max 0.004620)
+  mediana tempo total do processo: 0.543000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./comp_pthreads 6   [execucao 1 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (6 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.003757 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.547 s]
+
+================================================================
+PROMPT: $ ./comp_pthreads 6   [execucao 2 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (6 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.005037 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.549 s]
+
+================================================================
+PROMPT: $ ./comp_pthreads 6   [execucao 3 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (6 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.005821 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.537 s]
+
+================================================================
+PROMPT: $ ./comp_pthreads 6   [execucao 4 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (6 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.003757 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.560 s]
+
+================================================================
+PROMPT: $ ./comp_pthreads 6   [execucao 5 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (6 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.005007 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.547 s]
+
+****************************************************************
+RESUMO: $ ./comp_pthreads 6   (5 execucoes, 0 com erro)
+  tempos medidos (s): 0.003757 0.005037 0.005821 0.003757 0.005007
+  MEDIA tempo medido: 0.004676 s   (desvio padrao 0.000900)
+  mediana tempo medido: 0.005007 s   (min 0.003757 | max 0.005821)
+  mediana tempo total do processo: 0.547000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./comp_pthreads 8   [execucao 1 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (8 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.004000 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.544 s]
+
+================================================================
+PROMPT: $ ./comp_pthreads 8   [execucao 2 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (8 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.004128 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.537 s]
+
+================================================================
+PROMPT: $ ./comp_pthreads 8   [execucao 3 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (8 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.004071 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.537 s]
+
+================================================================
+PROMPT: $ ./comp_pthreads 8   [execucao 4 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (8 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.004178 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.547 s]
+
+================================================================
+PROMPT: $ ./comp_pthreads 8   [execucao 5 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (8 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.004146 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.541 s]
+
+****************************************************************
+RESUMO: $ ./comp_pthreads 8   (5 execucoes, 0 com erro)
+  tempos medidos (s): 0.004000 0.004128 0.004071 0.004178 0.004146
+  MEDIA tempo medido: 0.004105 s   (desvio padrao 0.000070)
+  mediana tempo medido: 0.004128 s   (min 0.004000 | max 0.004178)
+  mediana tempo total do processo: 0.541000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./comp_pthreads 16   [execucao 1 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (16 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.003532 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.560 s]
+
+================================================================
+PROMPT: $ ./comp_pthreads 16   [execucao 2 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (16 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.003318 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.547 s]
+
+================================================================
+PROMPT: $ ./comp_pthreads 16   [execucao 3 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (16 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.003881 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.544 s]
+
+================================================================
+PROMPT: $ ./comp_pthreads 16   [execucao 4 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (16 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.003795 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.548 s]
+
+================================================================
+PROMPT: $ ./comp_pthreads 16   [execucao 5 de 5]
+----------------------------------------------------------------
+Comparador Pthreads (16 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.003286 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.547 s]
+
+****************************************************************
+RESUMO: $ ./comp_pthreads 16   (5 execucoes, 0 com erro)
+  tempos medidos (s): 0.003532 0.003318 0.003881 0.003795 0.003286
+  MEDIA tempo medido: 0.003562 s   (desvio padrao 0.000270)
+  mediana tempo medido: 0.003532 s   (min 0.003286 | max 0.003881)
+  mediana tempo total do processo: 0.547000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./comp_openmp 2   [execucao 1 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (2 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.005204 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.581 s]
+
+================================================================
+PROMPT: $ ./comp_openmp 2   [execucao 2 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (2 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.005324 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.547 s]
+
+================================================================
+PROMPT: $ ./comp_openmp 2   [execucao 3 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (2 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.005119 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.549 s]
+
+================================================================
+PROMPT: $ ./comp_openmp 2   [execucao 4 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (2 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.005045 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.551 s]
+
+================================================================
+PROMPT: $ ./comp_openmp 2   [execucao 5 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (2 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.005127 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.549 s]
+
+****************************************************************
+RESUMO: $ ./comp_openmp 2   (5 execucoes, 0 com erro)
+  tempos medidos (s): 0.005204 0.005324 0.005119 0.005045 0.005127
+  MEDIA tempo medido: 0.005164 s   (desvio padrao 0.000106)
+  mediana tempo medido: 0.005127 s   (min 0.005045 | max 0.005324)
+  mediana tempo total do processo: 0.549000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./comp_openmp 4   [execucao 1 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (4 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.003040 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.542 s]
+
+================================================================
+PROMPT: $ ./comp_openmp 4   [execucao 2 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (4 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.003142 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.556 s]
+
+================================================================
+PROMPT: $ ./comp_openmp 4   [execucao 3 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (4 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.003282 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.555 s]
+
+================================================================
+PROMPT: $ ./comp_openmp 4   [execucao 4 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (4 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.003295 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.557 s]
+
+================================================================
+PROMPT: $ ./comp_openmp 4   [execucao 5 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (4 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.003177 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.581 s]
+
+****************************************************************
+RESUMO: $ ./comp_openmp 4   (5 execucoes, 0 com erro)
+  tempos medidos (s): 0.003040 0.003142 0.003282 0.003295 0.003177
+  MEDIA tempo medido: 0.003187 s   (desvio padrao 0.000105)
+  mediana tempo medido: 0.003177 s   (min 0.003040 | max 0.003295)
+  mediana tempo total do processo: 0.556000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./comp_openmp 6   [execucao 1 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (6 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.006406 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.560 s]
+
+================================================================
+PROMPT: $ ./comp_openmp 6   [execucao 2 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (6 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.002647 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.553 s]
+
+================================================================
+PROMPT: $ ./comp_openmp 6   [execucao 3 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (6 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.002589 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.556 s]
+
+================================================================
+PROMPT: $ ./comp_openmp 6   [execucao 4 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (6 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.002545 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.562 s]
+
+================================================================
+PROMPT: $ ./comp_openmp 6   [execucao 5 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (6 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.006532 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.565 s]
+
+****************************************************************
+RESUMO: $ ./comp_openmp 6   (5 execucoes, 0 com erro)
+  tempos medidos (s): 0.006406 0.002647 0.002589 0.002545 0.006532
+  MEDIA tempo medido: 0.004144 s   (desvio padrao 0.002123)
+  mediana tempo medido: 0.002647 s   (min 0.002545 | max 0.006532)
+  mediana tempo total do processo: 0.560000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./comp_openmp 8   [execucao 1 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (8 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.003473 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.553 s]
+
+================================================================
+PROMPT: $ ./comp_openmp 8   [execucao 2 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (8 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.003587 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.557 s]
+
+================================================================
+PROMPT: $ ./comp_openmp 8   [execucao 3 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (8 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.003599 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.621 s]
+
+================================================================
+PROMPT: $ ./comp_openmp 8   [execucao 4 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (8 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.003375 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.608 s]
+
+================================================================
+PROMPT: $ ./comp_openmp 8   [execucao 5 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (8 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.003584 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.556 s]
+
+****************************************************************
+RESUMO: $ ./comp_openmp 8   (5 execucoes, 0 com erro)
+  tempos medidos (s): 0.003473 0.003587 0.003599 0.003375 0.003584
+  MEDIA tempo medido: 0.003524 s   (desvio padrao 0.000097)
+  mediana tempo medido: 0.003584 s   (min 0.003375 | max 0.003599)
+  mediana tempo total do processo: 0.557000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./comp_openmp 16   [execucao 1 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (16 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.003427 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.556 s]
+
+================================================================
+PROMPT: $ ./comp_openmp 16   [execucao 2 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (16 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.003776 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.549 s]
+
+================================================================
+PROMPT: $ ./comp_openmp 16   [execucao 3 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (16 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.003669 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.597 s]
+
+================================================================
+PROMPT: $ ./comp_openmp 16   [execucao 4 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (16 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.003574 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.562 s]
+
+================================================================
+PROMPT: $ ./comp_openmp 16   [execucao 5 de 5]
+----------------------------------------------------------------
+Comparador OpenMP (16 threads): 5 resultados 1000x1000 vs sequencial -> tempo de comparacao: 0.003907 s
+  fork      OK (igual ao sequencial)
+  pthreads  OK (igual ao sequencial)
+  openmp    OK (igual ao sequencial)
+  mpi       OK (igual ao sequencial)
+  cuda      OK (igual ao sequencial)
+Veredito: 5 resultado(s) presente(s) consistente(s) com o sequencial
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 0.556 s]
+
+****************************************************************
+RESUMO: $ ./comp_openmp 16   (5 execucoes, 0 com erro)
+  tempos medidos (s): 0.003427 0.003776 0.003669 0.003574 0.003907
+  MEDIA tempo medido: 0.003671 s   (desvio padrao 0.000184)
+  mediana tempo medido: 0.003669 s   (min 0.003427 | max 0.003907)
+  mediana tempo total do processo: 0.556000 s
+****************************************************************
+

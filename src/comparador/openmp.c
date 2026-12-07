@@ -7,7 +7,7 @@
      INICIO/FIM TRECHO PARALELO   -> o time de threads executa ao mesmo tempo.
 
    Ordem dos trechos no main:
-     1. SEQUENCIAL: le os CSVs, marca metodos comparaveis, zera acumuladores;
+     1. SEQUENCIAL: le os resultados, marca metodos comparaveis, zera acumuladores;
      2. PARALELO:   '#pragma omp parallel for' com 'reduction' sobre as linhas;
      3. SEQUENCIAL: imprime o relatorio.
 
@@ -42,7 +42,7 @@ int main(int argc, char *argv[]) {
        Enter vazio usa o padrao do OpenMP (uma por nucleo). */
     int num_threads = ler_num_workers(argc, argv, "threads", omp_get_max_threads());
 
-    /* Le referencia + 3 resultados (fora da medicao de tempo). */
+    /* Le referencia + resultados dos 5 metodos (fora da medicao de tempo). */
     Resultado resultados[NUM_METODOS];
     Matriz referencia = carregar_resultados(resultados);
 

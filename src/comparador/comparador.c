@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include "comparador.h"
 
-/* Funcoes comuns aos 4 comparadores. Antes de cada funcao, um aviso diz
+/* Funcoes comuns aos comparadores. Antes de cada funcao, um aviso diz
    quem a executa:
      FUNCAO EXECUTADA EM PARALELO -> chamada por cada worker ao mesmo tempo
                                      (comparar_linhas);
@@ -10,9 +10,10 @@
                                      (leitura, divisao em blocos, reducao, relatorio). */
 
 /* Nome e arquivo de cada metodo verificado, na ordem dos indices m. */
-static const char *NOMES[NUM_METODOS] = {"fork", "pthreads", "openmp"};
+static const char *NOMES[NUM_METODOS] = {"fork", "pthreads", "openmp", "mpi", "cuda"};
 static const char *ARQUIVOS[NUM_METODOS] = {
-    "resultado_fork.csv", "resultado_pthreads.csv", "resultado_openmp.csv"
+    "resultado_fork.bin", "resultado_pthreads.bin", "resultado_openmp.bin",
+    "resultado_mpi.bin", "resultado_cuda.bin"
 };
 
 /* Testa existencia tentando abrir para leitura. */
@@ -24,14 +25,14 @@ static int arquivo_existe(const char *caminho) {
 }
 
 /* >>>>> FUNCAO SEQUENCIAL (so o processo/thread principal) <<<<<<<<<< */
-/* Le referencia (obrigatoria) e os 3 resultados (opcionais). */
+/* Le referencia (obrigatoria) e os resultados dos 5 metodos (opcionais). */
 Matriz carregar_resultados(Resultado resultados[NUM_METODOS]) {
     if (!arquivo_existe(ARQUIVO_REFERENCIA)) {
         fprintf(stderr, "Erro: '%s' nao encontrado (rodar ./cod_sequencial antes)\n",
                 ARQUIVO_REFERENCIA);
         exit(1);
     }
-    Matriz referencia = ler_matriz_csv(ARQUIVO_REFERENCIA);
+    Matriz referencia = ler_matriz_bin(ARQUIVO_REFERENCIA);
 
     for (int m = 0; m < NUM_METODOS; m++) {
         Resultado *r = &resultados[m];
@@ -41,7 +42,7 @@ Matriz carregar_resultados(Resultado resultados[NUM_METODOS]) {
         r->m = (Matriz){0, 0, NULL};
         r->dimensao_ok = 0;
         if (r->presente) {
-            r->m = ler_matriz_csv(r->arquivo);
+            r->m = ler_matriz_bin(r->arquivo);
             r->dimensao_ok = r->m.linhas == referencia.linhas &&
                              r->m.colunas == referencia.colunas;
         }
@@ -118,21 +119,24 @@ void acumular_contagens(Contagem total[NUM_METODOS], const Contagem parcial[NUM_
 }
 
 /* >>>>> FUNCAO SEQUENCIAL (so o processo/thread principal) <<<<<<<<<< */
-/* Uma linha por metodo: NAO VERIFICADO / DIMENSAO ERRADA / DIVERGENTE / OK. */
+/* Uma linha por metodo: NAO EXECUTADO / DIMENSAO ERRADA / DIVERGENTE / OK.
+   Metodo ausente (nao rodou) nao reprova; so reprova se NENHUM foi verificado. */
 int reportar(Matriz referencia, const Resultado resultados[NUM_METODOS],
              const Contagem total[NUM_METODOS]) {
     int tudo_ok = 1;
+    int verificados = 0;
     for (int m = 0; m < NUM_METODOS; m++) {
         const Resultado *r = &resultados[m];
         printf("  %-9s ", r->nome);
         if (!r->presente) {
-            printf("NAO VERIFICADO: '%s' nao encontrado\n", r->arquivo);
-            tudo_ok = 0;
+            printf("NAO EXECUTADO ('%s' nao encontrado)\n", r->arquivo);
         } else if (!r->dimensao_ok) {
+            verificados++;
             printf("DIMENSAO ERRADA: %dx%d, esperado %dx%d\n",
                    r->m.linhas, r->m.colunas, referencia.linhas, referencia.colunas);
             tudo_ok = 0;
         } else if (total[m].divergencias > 0) {
+            verificados++;
             /* Posicao linear -> (linha, coluna). */
             int i = (int)(total[m].primeira / referencia.colunas);
             int j = (int)(total[m].primeira % referencia.colunas);
@@ -140,11 +144,16 @@ int reportar(Matriz referencia, const Resultado resultados[NUM_METODOS],
                    total[m].divergencias, i, j, referencia.dados[i][j], r->m.dados[i][j]);
             tudo_ok = 0;
         } else {
+            verificados++;
             printf("OK (igual ao sequencial)\n");
         }
     }
-    printf(tudo_ok ? "Veredito: os 4 resultados sao consistentes\n"
-                   : "Veredito: INCONSISTENCIA encontrada\n");
+    if (verificados == 0) {
+        printf("Veredito: nenhum resultado para verificar (rodar um metodo antes)\n");
+        return 1;
+    }
+    if (tudo_ok) printf("Veredito: %d resultado(s) presente(s) consistente(s) com o sequencial\n", verificados);
+    else printf("Veredito: INCONSISTENCIA encontrada\n");
     return tudo_ok ? 0 : 1;
 }
 

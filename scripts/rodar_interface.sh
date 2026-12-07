@@ -12,7 +12,7 @@
 set -eu
 
 PROJETO="$(cd "$(dirname "$0")/.." && pwd)"
-VENV="${VENV:-$HOME/trabalho1_interface/venv}"
+VENV="${VENV:-$HOME/programacao_paralela/venv}"
 REQUISITOS="$PROJETO/interface/requirements.txt"
 
 if [ ! -x "$VENV/bin/python" ]; then
@@ -37,8 +37,11 @@ if [ ! -f "$MARCA" ] || [ "$REQUISITOS" -nt "$MARCA" ]; then
     touch "$MARCA"
 fi
 
+# Sem gcc/make a interface abre do mesmo jeito: mostra os resultados salvos
+# (relatorio/dados/), so nao gera matrizes nem roda os programas.
 command -v gcc >/dev/null && command -v make >/dev/null || {
-    echo "Erro: gcc/make nao encontrados no WSL (sudo apt install -y build-essential)"; exit 1; }
+    echo "Aviso: gcc/make nao encontrados. A interface abre so para ver os resultados"
+    echo "salvos. Para rodar os programas: wsl bash scripts/instalar_dependencias.sh"; }
 
 echo "== Interface em http://localhost:8501 (Ctrl+C para encerrar) =="
 cd "$PROJETO"

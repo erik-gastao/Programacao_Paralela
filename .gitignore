@@ -25,3 +25,13 @@ __pycache__/
 
 # Grafo de conhecimento (graphify)
 graphify-out/
+
+# Area de trabalho do agente (superpowers)
+.superpowers/
+
+# Roteiro de estudo/apresentacao do grupo (nao vai para o git nem para o professor)
+ROTEIRO.html
+
+# Anotacoes internas de sessao e planos do agente (ficam so localmente)
+docs/registro-decisoes-*.md
+docs/superpowers/

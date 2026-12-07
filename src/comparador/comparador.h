@@ -5,22 +5,22 @@
    comp_pthreads.c, comp_openmp.c, e a versao sem paralelismo
    comp_sequencial.c).
 
-   Ideia: o resultado do sequencial e a referencia. Os outros 3 CSVs
-   (fork, pthreads, openmp) sao comparados celula a celula contra ele.
+   Ideia: o resultado do sequencial e a referencia. Os outros resultados
+   (fork, pthreads, openmp, mpi, cuda) sao comparados celula a celula contra ele.
    As linhas da matriz sao divididas em blocos contiguos entre os workers,
    igual a multiplicacao; cada worker conta quantas celulas divergem no
    seu bloco e onde esta a primeira divergencia. No fim, as contagens
    parciais sao juntadas (soma das divergencias, minimo da posicao).
 
    So a parte "dividir + comparar + juntar" muda entre fork, pthreads e
-   openmp; leitura dos CSVs, criterio de divergencia e relatorio ficam
+   openmp; leitura dos arquivos, criterio de divergencia e relatorio ficam
    aqui para as tres versoes usarem exatamente a mesma regra. */
 
 #include <limits.h>
 #include "matriz.h"
 
-#define ARQUIVO_REFERENCIA "resultado_sequencial.csv"
-#define NUM_METODOS 3                 /* fork, pthreads, openmp */
+#define ARQUIVO_REFERENCIA "resultado_sequencial.bin"
+#define NUM_METODOS 5                 /* fork, pthreads, openmp, mpi, cuda */
 #define TOLERANCIA 1e-9               /* relativa ao valor de referencia */
 #define SEM_DIVERGENCIA LONG_MAX      /* "nenhuma divergencia encontrada" */
 
@@ -29,7 +29,7 @@ typedef struct {
     int fim;      /* exclusivo: linhas [inicio, fim) */
 } Bloco;
 
-/* Um resultado a ser verificado (resultado_fork.csv, etc.). */
+/* Um resultado a ser verificado (resultado_fork.bin, etc.). */
 typedef struct {
     const char *nome;
     const char *arquivo;
@@ -49,9 +49,11 @@ typedef struct {
 
 /* Criterio de "inconsistencia": |obtido - esperado| > TOLERANCIA * (1 + |esperado|).
    Mistura tolerancia absoluta (valores perto de 0) e relativa (valores
-   grandes). Como as 4 versoes somam na mesma ordem (i-k-j) e gravam com o
-   mesmo formato, o esperado e diferenca zero; a tolerancia so evita falso
-   alarme por arredondamento se a ordem das somas mudar um dia.
+   grandes). As versoes de CPU somam na mesma ordem (i-k-j); MPI tambem. A GPU pode
+   usar outra ordem de soma/FMA, mas com entradas inteiras (0 a 99) todas
+   as somas parciais sao exatas em double, entao o esperado continua sendo
+   diferenca zero. A tolerancia cobre arredondamento se as entradas deixarem
+   de ser inteiras.
    Escrito como !(dif <= limite) para que NaN tambem conte como divergente
    (qualquer comparacao com NaN da falso). */
 static inline int valores_divergem(double esperado, double obtido) {
@@ -61,8 +63,9 @@ static inline int valores_divergem(double esperado, double obtido) {
     return !(dif <= TOLERANCIA * (1.0 + abs_esperado));
 }
 
-/* Le a referencia e os 3 resultados. Arquivo de metodo ausente ou com
-   dimensao diferente nao aborta: fica marcado e aparece no relatorio.
+/* Le a referencia e os resultados dos 5 metodos. Arquivo de metodo ausente
+   (metodo que nao foi rodado) ou com dimensao diferente nao aborta: fica
+   marcado e aparece no relatorio; ausente NAO conta como divergencia.
    Sem a referencia nao ha o que comparar, entao ai aborta. */
 Matriz carregar_resultados(Resultado resultados[NUM_METODOS]);
 
@@ -80,8 +83,9 @@ void zerar_contagens(Contagem contagens[NUM_METODOS]);
 /* Junta uma contagem parcial no total: soma divergencias, minimo da posicao. */
 void acumular_contagens(Contagem total[NUM_METODOS], const Contagem parcial[NUM_METODOS]);
 
-/* Imprime o veredito de cada metodo. Retorna 0 se os 3 batem com a
-   referencia, 1 caso contrario (serve como codigo de saida do programa). */
+/* Imprime o veredito de cada metodo. Retorna 0 se pelo menos um metodo
+   foi verificado e todos os presentes batem com a referencia; 1 caso
+   contrario (serve como codigo de saida do programa). */
 int reportar(Matriz referencia, const Resultado resultados[NUM_METODOS],
              const Contagem total[NUM_METODOS]);
 

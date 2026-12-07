@@ -7,7 +7,7 @@
      INICIO/FIM TRECHO PARALELO   -> varias threads executam ao mesmo tempo.
 
    Ordem dos trechos no main:
-     1. SEQUENCIAL: le os CSVs, divide em blocos;
+     1. SEQUENCIAL: le os resultados, divide em blocos;
      2. PARALELO:   cria uma thread por bloco (pthread_create) e espera
                     todas (pthread_join);
      3. SEQUENCIAL: soma as contagens parciais, imprime o relatorio.
@@ -55,7 +55,7 @@ int main(int argc, char *argv[]) {
     long nucleos = sysconf(_SC_NPROCESSORS_ONLN);
     int num_threads = ler_num_workers(argc, argv, "threads", (nucleos > 0) ? (int)nucleos : 4);
 
-    /* Le referencia + 3 resultados (fora da medicao de tempo). */
+    /* Le referencia + resultados dos 5 metodos (fora da medicao de tempo). */
     Resultado resultados[NUM_METODOS];
     Matriz referencia = carregar_resultados(resultados);
 

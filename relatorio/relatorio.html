@@ -1,0 +1,621 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Programação Paralela — Relatório</title><style>
+@page { size: A4; margin: 2cm 1.8cm; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #222; }
+h1 { font-size: 20pt; margin-bottom: 0.2em; }
+h2 { font-size: 14pt; border-bottom: 1px solid #ccc; padding-bottom: 2px; margin-top: 1.4em; }
+h3 { font-size: 11.5pt; margin-top: 1.1em; }
+table { border-collapse: collapse; margin: 0.6em 0; font-size: 9pt; page-break-inside: avoid; }
+th, td { border: 1px solid #bbb; padding: 3px 7px; }
+td { white-space: nowrap; }
+p, li { orphans: 3; widows: 3; }
+h2, h3, p:has(+ table) { page-break-after: avoid; }
+th { background: #f0f0f0; }
+img { max-width: 78%; display: block; margin: 0.6em auto; page-break-inside: avoid; }
+code, pre { font-family: Consolas, monospace; font-size: 9pt; background: #f6f6f6; }
+pre { padding: 6px 8px; overflow-x: auto; white-space: pre-wrap; }
+em.legenda { display: block; text-align: center; font-size: 9pt; color: #555; margin-top: -0.3em; }
+</style></head><body><h1>Trabalho 2 — Multiplicação de matrizes com MPI e CUDA</h1>
+<p><strong>Programação Paralela</strong> · Integrantes: Ana Luisa, Erik Gastão e Stéfani · Dezembro de 2026</p>
+<h2>1. Problema</h2>
+<p>O problema escolhido é a multiplicação de matrizes quadradas <strong>C = A × B</strong> (N × N, em <code>double</code>),
+reaproveitando o Trabalho 1. Cada elemento é <code>C[i][j] = Σₖ A[i][k] · B[k][j]</code>, então a
+multiplicação faz <strong>N³</strong> multiplicações e somas: com N = 4000 são 64 bilhões. Essa carga é grande
+o bastante para os efeitos da paralelização aparecerem com clareza, e cresce rápido com N.</p>
+<p>A versão <strong>sequencial</strong> é a referência de tempo e de resultado. O enunciado pede MPI <strong>ou</strong> CUDA;
+o grupo implementou <strong>os dois</strong> e refez as medições das versões do Trabalho 1 (Fork, Pthreads e
+OpenMP) com a mesma metodologia. Assim, os seis modelos aparecem nas mesmas tabelas.</p>
+<h2>2. Hardware e software</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Configuração</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU</td>
+<td>Intel Core i5-9400F, 6 núcleos, 6 threads (sem hyper-threading), cache L3 de 9 MB</td>
+</tr>
+<tr>
+<td>RAM</td>
+<td>32 GB no PC; 15,6 GB para o WSL2 na bateria e 25 GB nos testes com N grande</td>
+</tr>
+<tr>
+<td>GPU</td>
+<td>NVIDIA GeForce RTX 2060 12 GB: 34 SMs, 2176 CUDA cores, Turing (sm_75)</td>
+</tr>
+<tr>
+<td>Sistema</td>
+<td>Windows 11 + WSL2 com Ubuntu 26.04</td>
+</tr>
+<tr>
+<td>Compiladores</td>
+<td>gcc 15.2 (<code>-O2</code>), OpenMPI (<code>mpicc</code>, <code>mpirun --oversubscribe</code>), CUDA 13.3 (<code>nvcc -O2 -arch=sm_75</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Estratégias de paralelização</h2>
+<p>Todas as versões usam a ordem de laços <strong>i-k-j</strong>, que percorre B linha a linha e aproveita o cache.
+As versões de CPU dividem as <strong>linhas de C</strong> em blocos contíguos, um por worker.</p>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Modelo</th>
+<th>Divisão do trabalho</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sequencial</td>
+<td>1 thread</td>
+<td>referência</td>
+</tr>
+<tr>
+<td>Fork</td>
+<td>processos com memória compartilhada (<code>mmap</code>)</td>
+<td>um bloco de linhas por processo</td>
+</tr>
+<tr>
+<td>Pthreads</td>
+<td>threads POSIX</td>
+<td>um bloco de linhas por thread</td>
+</tr>
+<tr>
+<td>OpenMP</td>
+<td>diretivas (<code>#pragma omp parallel for</code>)</td>
+<td>o compilador divide as linhas</td>
+</tr>
+<tr>
+<td><strong>MPI</strong></td>
+<td>processos com memória <strong>distribuída</strong></td>
+<td><code>Bcast</code> de B, <code>Scatterv</code> das linhas de A, cálculo local, <code>Gatherv</code> de C</td>
+</tr>
+<tr>
+<td><strong>CUDA</strong></td>
+<td>GPU</td>
+<td><strong>uma thread por elemento de C</strong> (N² threads), em blocos b×b</td>
+</tr>
+</tbody>
+</table>
+<p><strong>MPI.</strong> O processo 0 lê A e B e envia <strong>B inteira</strong> a todos (<code>MPI_Bcast</code>). As linhas de A são
+divididas em blocos contíguos (<code>MPI_Scatterv</code>; o resto vai para os primeiros processos). Cada
+processo calcula as suas linhas sem trocar mensagens, e o processo 0 junta C (<code>MPI_Gatherv</code>).
+O tempo medido inclui a comunicação e é dividido em três parcelas que somam o total:
+<strong>cálculo</strong> (o processo mais lento), <strong>comunicação</strong> (Bcast + Scatterv + Gatherv, medida no
+processo 0) e <strong>espera</strong> (tempo parado aguardando o mais lento).</p>
+<p><strong>CUDA.</strong> São lançadas <strong>N² threads</strong>: 16 milhões com N = 4000 e 400 milhões com N = 20000. Elas
+ficam agrupadas em blocos b×b com <strong>b ∈ {8, 16, 32}</strong>, ou seja, 64, 256 ou 1024 threads por bloco.
+O bloco não muda o total de threads, só a ocupação dos SMs e o reaproveitamento da memória
+compartilhada. Há dois kernels:</p>
+<ul>
+<li><strong>ingênuo</strong>: cada thread lê a linha de A e a coluna de B direto da memória global;</li>
+<li><strong>tiling</strong>: o bloco copia "ladrilhos" b×b de A e de B para a <strong>memória compartilhada</strong>
+  (<code>__syncthreads</code>), e cada valor trazido da memória global é reaproveitado por b threads.</li>
+</ul>
+<p>O tempo do CUDA inclui as <strong>cópias CPU→GPU e GPU→CPU</strong> (medidas com <code>cudaEvent</code>), e as três
+parcelas são registradas separadamente. Há também uma opção em <code>float</code>, usada só na análise da
+seção 6.4.</p>
+<p><strong>Entrada e saída.</strong> As matrizes são gravadas num <strong>formato binário</strong> próprio (cabeçalho +
+<code>double</code> linha por linha), lido com um único <code>fread</code>, bem mais rápido que CSV com N grande. Para os testes com N grande, as
+matrizes foram <strong>sorteadas na GPU</strong> (uma thread por elemento, função de hash sem estado); uma
+versão de CPU gera matrizes idênticas. Na bateria principal (N até 4000), as matrizes vieram do
+gerador anterior, em Python e CSV, com os mesmos valores inteiros de 0 a 99. Leitura e escrita de
+arquivos <strong>não entram</strong> no tempo medido de nenhum método, então a troca de formato não altera os
+tempos.</p>
+<h2>4. Metodologia</h2>
+<ul>
+<li><strong>Tamanhos:</strong> N = 1000, 2000, 3000 e 4000 em todos os métodos; o CUDA também foi medido com
+  N = 5000, 10000, 15000 e 20000.</li>
+<li><strong>Configurações:</strong> CPU e MPI com 2, 4, 6, 8 e 16 workers. 6 é o número de núcleos; 8 e 16
+  passam dele (<em>oversubscription</em>) de propósito. No CUDA: bloco 8, 16 e 32 × kernel ingênuo e tiling.</li>
+<li><strong>Repetições:</strong> cada configuração rodou <strong>5 vezes</strong> sobre as mesmas matrizes (3 vezes nos N
+  grandes do CUDA). As tabelas usam a <strong>média</strong>, como pede o enunciado, e trazem o desvio padrão;
+  a mediana, o mínimo e o máximo estão nos arquivos de dados.</li>
+<li><strong>Total:</strong> 27 configurações × 5 repetições × 4 tamanhos = <strong>540 multiplicações</strong>, mais 24 do
+  CUDA com N grande, todas sem erro.</li>
+<li><strong>Métricas:</strong> speedup <strong>S = Ts / Tp</strong>; eficiência <strong>E = S / p</strong> (CPU e MPI); fração serial de
+  <strong>Karp-Flatt</strong> e = (1/S − 1/p) / (1 − 1/p); no CUDA, speedup total e só do kernel, e GFLOPS
+  (2N³ ÷ tempo do kernel).</li>
+<li><strong>Corretude:</strong> o comparador confere, elemento a elemento, cada resultado contra o sequencial.
+  Os 320 vereditos da bateria deram iguais. O script <code>testar_corretude.sh</code> passa em 76
+  verificações: todas as configurações de cada método, com N = 2 (conta conferida à mão), 3 e 257.
+  As entradas são inteiros de 0 a 99, então as somas em <code>double</code> são exatas e a ordem das somas
+  na GPU não gera diferença.</li>
+</ul>
+<h2>5. Resultados</h2>
+<h3>5.1 Melhor configuração de cada método</h3>
+<table>
+<thead>
+<tr>
+<th>Método (melhor configuração em N = 4000)</th>
+<th style="text-align: right;">N = 1000</th>
+<th style="text-align: right;">N = 2000</th>
+<th style="text-align: right;">N = 3000</th>
+<th style="text-align: right;">N = 4000</th>
+<th style="text-align: right;">Speedup em N = 4000</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sequencial</td>
+<td style="text-align: right;">0,646 s</td>
+<td style="text-align: right;">6,56 s</td>
+<td style="text-align: right;">21,0 s</td>
+<td style="text-align: right;">49,5 s</td>
+<td style="text-align: right;">1,0</td>
+</tr>
+<tr>
+<td>Fork (6 processos)</td>
+<td style="text-align: right;">0,136 s</td>
+<td style="text-align: right;">1,85 s</td>
+<td style="text-align: right;">5,35 s</td>
+<td style="text-align: right;">12,9 s</td>
+<td style="text-align: right;">3,8</td>
+</tr>
+<tr>
+<td>Pthreads (6 threads)</td>
+<td style="text-align: right;">0,140 s</td>
+<td style="text-align: right;">1,32 s</td>
+<td style="text-align: right;">4,98 s</td>
+<td style="text-align: right;">12,1 s</td>
+<td style="text-align: right;">4,1</td>
+</tr>
+<tr>
+<td>OpenMP (6 threads)</td>
+<td style="text-align: right;">0,150 s</td>
+<td style="text-align: right;">1,40 s</td>
+<td style="text-align: right;">5,04 s</td>
+<td style="text-align: right;">12,1 s</td>
+<td style="text-align: right;">4,1</td>
+</tr>
+<tr>
+<td>MPI (6 processos)</td>
+<td style="text-align: right;">0,337 s</td>
+<td style="text-align: right;">2,80 s</td>
+<td style="text-align: right;">9,18 s</td>
+<td style="text-align: right;">21,7 s</td>
+<td style="text-align: right;">2,3</td>
+</tr>
+<tr>
+<td>CUDA (bloco 32×32, ingênuo)</td>
+<td style="text-align: right;">0,019 s</td>
+<td style="text-align: right;">0,117 s</td>
+<td style="text-align: right;">0,325 s</td>
+<td style="text-align: right;">0,648 s</td>
+<td style="text-align: right;"><strong>76</strong></td>
+</tr>
+</tbody>
+</table>
+<p><img alt="" src="figuras/tempo_por_metodo_N4000.png" />
+<em class="legenda">Figura 1 — Melhor tempo médio de cada método com N = 4000 (escala log; barras = desvio padrão).</em></p>
+<p><img alt="" src="figuras/speedup_vs_n.png" />
+<em class="legenda">Figura 2 — Speedup da melhor configuração de cada método em função de N.</em></p>
+<h3>5.2 CPU e MPI: speedup e eficiência (N = 4000)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Workers</th>
+<th style="text-align: right;">Fork</th>
+<th style="text-align: right;">Pthreads</th>
+<th style="text-align: right;">OpenMP</th>
+<th style="text-align: right;">MPI</th>
+<th style="text-align: right;">Eficiência OpenMP</th>
+<th style="text-align: right;">Eficiência MPI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1,83</td>
+<td style="text-align: right;">1,89</td>
+<td style="text-align: right;">1,87</td>
+<td style="text-align: right;">1,82</td>
+<td style="text-align: right;">94%</td>
+<td style="text-align: right;">91%</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3,43</td>
+<td style="text-align: right;">3,48</td>
+<td style="text-align: right;">3,53</td>
+<td style="text-align: right;">2,21</td>
+<td style="text-align: right;">88%</td>
+<td style="text-align: right;">55%</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">3,83</td>
+<td style="text-align: right;">4,09</td>
+<td style="text-align: right;">4,11</td>
+<td style="text-align: right;">2,29</td>
+<td style="text-align: right;">68%</td>
+<td style="text-align: right;">38%</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">2,66</td>
+<td style="text-align: right;">2,71</td>
+<td style="text-align: right;">2,86</td>
+<td style="text-align: right;">2,17</td>
+<td style="text-align: right;">36%</td>
+<td style="text-align: right;">27%</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">2,91</td>
+<td style="text-align: right;">2,90</td>
+<td style="text-align: right;">2,93</td>
+<td style="text-align: right;">2,18</td>
+<td style="text-align: right;">18%</td>
+<td style="text-align: right;">14%</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="" src="figuras/speedup_cpu_N4000.png" />
+<em class="legenda">Figura 3 — Speedup × número de workers (tracejado = ideal), N = 4000.</em></p>
+<p><img alt="" src="figuras/eficiencia_cpu_N4000.png" />
+<em class="legenda">Figura 4 — Eficiência E = S/p, N = 4000.</em></p>
+<p><strong>Parcelas do tempo do MPI (N = 4000, média):</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Processos</th>
+<th style="text-align: right;">Total</th>
+<th style="text-align: right;">Cálculo</th>
+<th style="text-align: right;">Comunicação</th>
+<th style="text-align: right;">Espera</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">27,2 s</td>
+<td style="text-align: right;">26,9 s</td>
+<td style="text-align: right;">0,28 s</td>
+<td style="text-align: right;">~0</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">22,4 s</td>
+<td style="text-align: right;">21,9 s</td>
+<td style="text-align: right;">0,47 s</td>
+<td style="text-align: right;">~0</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">21,7 s</td>
+<td style="text-align: right;">21,1 s</td>
+<td style="text-align: right;">0,59 s</td>
+<td style="text-align: right;">~0</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">22,8 s</td>
+<td style="text-align: right;">22,0 s</td>
+<td style="text-align: right;">0,81 s</td>
+<td style="text-align: right;">~0</td>
+</tr>
+</tbody>
+</table>
+<h3>5.3 CUDA: blocos, kernels e cópias (N = 4000)</h3>
+<table>
+<thead>
+<tr>
+<th>Configuração</th>
+<th style="text-align: right;">Total</th>
+<th style="text-align: right;">Cópia CPU→GPU</th>
+<th style="text-align: right;">Kernel</th>
+<th style="text-align: right;">Cópia GPU→CPU</th>
+<th style="text-align: right;">Speedup total</th>
+<th style="text-align: right;">Speedup só do kernel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8×8 ingênuo</td>
+<td style="text-align: right;">0,797 s</td>
+<td style="text-align: right;">0,034 s</td>
+<td style="text-align: right;">0,680 s</td>
+<td style="text-align: right;">0,083 s</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">73</td>
+</tr>
+<tr>
+<td>8×8 tiling</td>
+<td style="text-align: right;">0,691 s</td>
+<td style="text-align: right;">0,036 s</td>
+<td style="text-align: right;">0,563 s</td>
+<td style="text-align: right;">0,092 s</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">88</td>
+</tr>
+<tr>
+<td>16×16 ingênuo</td>
+<td style="text-align: right;">0,661 s</td>
+<td style="text-align: right;">0,039 s</td>
+<td style="text-align: right;">0,540 s</td>
+<td style="text-align: right;">0,082 s</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">92</td>
+</tr>
+<tr>
+<td>16×16 tiling</td>
+<td style="text-align: right;">0,667 s</td>
+<td style="text-align: right;">0,038 s</td>
+<td style="text-align: right;">0,546 s</td>
+<td style="text-align: right;">0,084 s</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">91</td>
+</tr>
+<tr>
+<td>32×32 ingênuo</td>
+<td style="text-align: right;">0,648 s</td>
+<td style="text-align: right;">0,037 s</td>
+<td style="text-align: right;">0,530 s</td>
+<td style="text-align: right;">0,080 s</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">93</td>
+</tr>
+<tr>
+<td>32×32 tiling</td>
+<td style="text-align: right;">0,711 s</td>
+<td style="text-align: right;">0,036 s</td>
+<td style="text-align: right;">0,593 s</td>
+<td style="text-align: right;">0,082 s</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">84</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="" src="figuras/cuda_configs_N4000.png" />
+<em class="legenda">Figura 5 — Tempo do CUDA por etapa em cada configuração, N = 4000.</em></p>
+<p><strong>Peso das cópias CPU↔GPU</strong> (bloco 16×16, tiling, <code>double</code>):</p>
+<table>
+<thead>
+<tr>
+<th>N</th>
+<th style="text-align: right;">1000</th>
+<th style="text-align: right;">2000</th>
+<th style="text-align: right;">3000</th>
+<th style="text-align: right;">4000</th>
+<th style="text-align: right;">5000</th>
+<th style="text-align: right;">10000</th>
+<th style="text-align: right;">15000</th>
+<th style="text-align: right;">20000</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cópias / tempo total</td>
+<td style="text-align: right;">41%</td>
+<td style="text-align: right;">25%</td>
+<td style="text-align: right;">21%</td>
+<td style="text-align: right;">18%</td>
+<td style="text-align: right;">21%</td>
+<td style="text-align: right;">12%</td>
+<td style="text-align: right;">9%</td>
+<td style="text-align: right;">7%</td>
+</tr>
+</tbody>
+</table>
+<h3>5.4 CUDA com matrizes grandes</h3>
+<p>Medido com bloco 16×16, kernel tiling, 3 execuções de cada (as matrizes foram geradas na GPU):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">N</th>
+<th style="text-align: right;"><code>double</code></th>
+<th style="text-align: right;"><code>float</code></th>
+<th style="text-align: right;">Kernel em <code>double</code></th>
+<th style="text-align: right;">GFLOPS em <code>double</code></th>
+<th style="text-align: right;">GFLOPS em <code>float</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">5000</td>
+<td style="text-align: right;">1,25 s</td>
+<td style="text-align: right;">0,43 s</td>
+<td style="text-align: right;">0,99 s</td>
+<td style="text-align: right;">254</td>
+<td style="text-align: right;">772</td>
+</tr>
+<tr>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">8,91 s</td>
+<td style="text-align: right;">3,18 s</td>
+<td style="text-align: right;">7,80 s</td>
+<td style="text-align: right;">257</td>
+<td style="text-align: right;">771</td>
+</tr>
+<tr>
+<td style="text-align: right;">15000</td>
+<td style="text-align: right;">29,3 s</td>
+<td style="text-align: right;">10,4 s</td>
+<td style="text-align: right;">26,6 s</td>
+<td style="text-align: right;">253</td>
+<td style="text-align: right;">743</td>
+</tr>
+<tr>
+<td style="text-align: right;">20000</td>
+<td style="text-align: right;"><strong>67,8 s</strong></td>
+<td style="text-align: right;"><strong>23,8 s</strong></td>
+<td style="text-align: right;">63,0 s</td>
+<td style="text-align: right;">254</td>
+<td style="text-align: right;">744</td>
+</tr>
+</tbody>
+</table>
+<h3>5.5 Projeção para N maior ("regra de 3" sobre N³)</h3>
+<p>Como o trabalho cresce com N³, o tempo de cada método foi projetado como
+<strong>T(N) = T(4000) × (N / 4000)³</strong>. No CUDA só o kernel cresce com N³; as cópias crescem com N².
+A regra foi validada nos próprios dados: prever N = 4000 a partir de N = 3000 erra de 1% a 2% nos
+métodos de CPU. No CUDA, a projeção ficou de 3% a 7% acima do medido até N = 20000.</p>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th style="text-align: right;">N = 10000</th>
+<th style="text-align: right;">N = 20000</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sequencial</td>
+<td style="text-align: right;">~12,9 min</td>
+<td style="text-align: right;">~1,7 h</td>
+</tr>
+<tr>
+<td>OpenMP (6 threads)</td>
+<td style="text-align: right;">~3,1 min</td>
+<td style="text-align: right;">~25 min</td>
+</tr>
+<tr>
+<td>MPI (6 processos)</td>
+<td style="text-align: right;">~5,6 min</td>
+<td style="text-align: right;">~45 min</td>
+</tr>
+<tr>
+<td>CUDA (16×16 tiling, <code>double</code>)</td>
+<td style="text-align: right;">9,3 s projetado / <strong>8,9 s medido</strong></td>
+<td style="text-align: right;">1,2 min projetado / <strong>1,1 min medido</strong></td>
+</tr>
+</tbody>
+</table>
+<h2>6. Discussão</h2>
+<h3>6.1 Onde o ganho foi maior</h3>
+<p>O <strong>CUDA</strong> teve, de longe, o maior ganho: <strong>76× com N = 4000</strong>, e N = 20000 em pouco mais de
+1 minuto, quando o sequencial levaria cerca de 1,7 hora. O ganho cresce com N (Figura 2) porque
+as cópias, que crescem com N², pesam cada vez menos que a conta, que cresce com N³: de 41% do
+tempo com N = 1000 para 7% com N = 20000.</p>
+<p>Nas versões de CPU, <strong>Pthreads e OpenMP</strong> chegaram a <strong>~4,1× com 6 threads</strong>, e o Fork a 3,8×. As
+três ficam próximas porque fazem a mesma divisão de linhas sobre memória compartilhada; a
+diferença entre elas fica perto do desvio padrão.</p>
+<h3>6.2 Gargalos</h3>
+<ul>
+<li><strong>Mais workers que núcleos.</strong> Com 8 e 16 workers o speedup cai em todas as versões de CPU
+  (Figura 3). São mais workers disputando os mesmos 6 núcleos: eles se revezam, perdem o cache a
+  cada troca, e o mais lento atrasa o fim.</li>
+<li><strong>Memória na CPU.</strong> Mesmo com 6 threads o speedup fica em ~4,1, não em 6. B (128 MB com
+  N = 4000) é muito maior que o cache L3 (9 MB), e cada linha de A percorre B inteira: as threads
+  passam a disputar a banda de memória.</li>
+<li><strong>MPI.</strong> O MPI para em ~2,2× a partir de 4 processos (eficiência de 38% com 6). A tabela da
+  seção 5.2 mostra que a <strong>comunicação é pequena</strong> (0,3 a 0,8 s, menos de 4% do tempo) e que a
+  espera é nula: o que não escala é o <strong>cálculo</strong>. A explicação mais provável é a memória: cada
+  processo MPI tem a <strong>sua própria cópia de B</strong> e a puxa sozinho da RAM, enquanto as threads do
+  OpenMP leem uma B só e aproveitam o cache umas das outras. Com processos separados o tráfego de
+  memória cresce com o número de processos e satura o barramento por volta de 4. O tráfego não
+  foi medido diretamente, então isso é uma hipótese coerente com os dados, não uma medição.</li>
+<li><strong>CUDA: FP64 e cópias.</strong> O kernel em <code>double</code> sustenta <strong>~255 GFLOPS em qualquer N</strong>, que é o
+  limite das unidades de <code>double</code> da RTX 2060. A placa tem 64 unidades de <code>float</code> e só 2 de
+  <code>double</code> por SM, o que dá um pico de ~260 GFLOPS em <code>double</code>. Por isso o <strong>tiling quase não
+  ganha do ingênuo</strong> (tabela 5.3): o tiling economiza leituras de memória, mas aqui o gargalo é a
+  conta. Além disso, os caches L1/L2 já reaproveitam parte das leituras repetidas do ingênuo. Em
+  N pequeno, o outro gargalo são as cópias pelo barramento PCIe.</li>
+</ul>
+<h3>6.3 Relação com a Lei de Amdahl</h3>
+<p>Pela Lei de Amdahl, se uma fração <em>s</em> do programa é serial, o speedup com p workers é no máximo
+1 / (s + (1 − s)/p). A métrica de <strong>Karp-Flatt</strong> estima essa fração a partir do speedup medido:</p>
+<table>
+<thead>
+<tr>
+<th>Workers</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">6</th>
+<th style="text-align: right;">8</th>
+<th style="text-align: right;">16</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Karp-Flatt, OpenMP</td>
+<td style="text-align: right;">0,069</td>
+<td style="text-align: right;">0,044</td>
+<td style="text-align: right;">0,092</td>
+<td style="text-align: right;">0,257</td>
+<td style="text-align: right;">0,297</td>
+</tr>
+<tr>
+<td>Karp-Flatt, MPI</td>
+<td style="text-align: right;">0,097</td>
+<td style="text-align: right;">0,269</td>
+<td style="text-align: right;">0,325</td>
+<td style="text-align: right;">0,385</td>
+<td style="text-align: right;">0,424</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="" src="figuras/karp_flatt_N4000.png" />
+<em class="legenda">Figura 6 — Fração serial estimada (Karp-Flatt) × workers, N = 4000.</em></p>
+<p>Se o limite fosse só a parte serial do código, como na Lei de Amdahl pura, a fração estimada
+ficaria <strong>constante</strong>. No OpenMP ela fica baixa e quase estável até 6 threads (~0,05 a 0,09): a
+parte serial de fato é pequena, porque ler e gravar arquivos fica fora do tempo e só a divisão
+das linhas é sequencial. A partir de 8 workers, e no MPI desde 4 processos, a fração <strong>cresce
+com p</strong>. Isso indica que o limite deixa de ser a parte serial e passa a ser <strong>sobrecusto</strong>:
+disputa por núcleos e por banda de memória. Esses custos aumentam com o número de workers, coisa
+que a Lei de Amdahl não modela.</p>
+<p>No CUDA a parte "serial" do ponto de vista da GPU são as cópias. Com N = 1000 elas são 41% do
+tempo, o que limita o speedup total a 35× mesmo com o kernel muito mais rápido. Com N grande a
+fração cai para 7%, e o speedup total se aproxima do speedup do kernel. É a Lei de Amdahl no
+sentido de Gustafson: aumentar o problema reduz o peso da parte que não paraleliza.</p>
+<h3>6.4 <code>double</code> × <code>float</code> na GPU</h3>
+<p>Para confirmar que o <code>double</code> é o gargalo do CUDA, os mesmos kernels foram rodados em <code>float</code>. O
+resultado foi <strong>~2,9× mais rápido</strong> (~750 GFLOPS), mas não os 32× da diferença de hardware: livre
+do limite de <code>double</code>, o kernel tiling simples passa a esbarrar na memória compartilhada e na
+latência. O <code>float</code> só representa inteiros exatos até 2²⁴, então com N grande o resultado tem
+arredondamento: erro relativo máximo de ~6 × 10⁻⁶ com N = 10000. Por isso ele não passa pelo
+comparador e as medições oficiais usam <code>double</code>.</p>
+<h3>6.5 MPI neste contexto</h3>
+<p>O MPI foi feito para <strong>memória distribuída</strong>: vários computadores ligados em rede, cada um com a
+sua memória. Num PC só, ele usa os mesmos núcleos e a mesma RAM que o OpenMP, sem nenhuma
+vantagem, e ainda repete B em cada processo. Ele é a escolha certa em <strong>clusters</strong>, em problemas
+que <strong>não cabem na memória de uma máquina</strong> (com algoritmos em blocos 2D, como Cannon ou SUMMA,
+em que cada processo guarda só um pedaço de A, B e C) e em uso <strong>híbrido</strong> (MPI entre máquinas,
+OpenMP ou CUDA dentro de cada uma).</p>
+<h2>7. Conclusão</h2>
+<p>A GPU foi o modelo mais adequado para a multiplicação de matrizes: com N² threads independentes
+ela foi <strong>76× mais rápida</strong> que o sequencial com N = 4000 e multiplicou matrizes 20000×20000 em
+~1 minuto. O limite passou a ser o próprio hardware (a taxa de <code>double</code> da RTX 2060), e não o
+algoritmo.</p>
+<p>Na CPU, a memória compartilhada (Pthreads e OpenMP) rendeu <strong>~4×</strong> com 6 núcleos, limitada pela
+banda de memória e pela disputa de núcleos acima de 6 workers. O MPI parou em <strong>~2,2×</strong>: num
+computador só ele paga o custo da memória distribuída sem ter as vantagens dela. Os resultados
+mostram que o desempenho depende de casar o modelo de programação com o hardware disponível. A
+regra de 3 sobre N³, validada nos próprios dados, permite estimar o tempo de cada método para
+tamanhos que não foram medidos.</p>
+<h2>8. Arquivos e reprodução</h2>
+<ul>
+<li><strong>Código:</strong> <code>src/</code> (multiplicação, comparador, geradores); compilação com <code>make</code>. Instruções em
+  <code>README.md</code> e <code>docs/manual-rodar.md</code>.</li>
+<li><strong>Dados:</strong> <code>relatorio/dados/bateria-2026-12-06/</code> (bateria completa: <code>execucoes.csv</code>,
+  <code>resumo.csv</code> e logs) e <code>relatorio/dados/cuda-grande/</code>. As matrizes de teste não foram salvas
+  (até 3,2 GB cada). As dos testes com N grande são reproduzíveis: <code>bin/gerar_matriz_gpu N N</code>
+  gera exatamente as mesmas (semente = N). As da bateria principal eram aleatórias, sem semente;
+  uma nova bateria com <code>scripts/rodar_testes.sh</code> já usa o gerador com semente.</li>
+<li><strong>Reprodução:</strong> <code>scripts/rodar_testes.sh</code> (bateria), <code>scripts/cuda_grande.sh</code> (CUDA com N
+  grande), <code>scripts/gerar_graficos.py</code> e <code>scripts/projetar_tempos.py</code> (figuras e tabelas). A
+  interface (<code>scripts/rodar_interface.sh</code>) mostra todas as métricas.</li>
+</ul></body></html>

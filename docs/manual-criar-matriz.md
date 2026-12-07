@@ -1,38 +1,54 @@
-# Manual — como criar as matrizes de entrada
+# Manual: como criar as matrizes de entrada
 
-Duas formas de preencher `dados/matriz_a.csv` e `dados/matriz_b.csv` (ou use a interface, que tem as duas: ver `manual-rodar.md`, seção 1): manualmente ou com o script gerador `scripts/gerar_matriz.py`.
+Todos os programas (sequencial, fork, pthreads, OpenMP, MPI, CUDA e os comparadores) leem
+`matriz_a` e `matriz_b` da pasta onde rodam, em um de dois formatos:
 
-## Opção 1 — Script gerador (recomendado)
+| Formato | Arquivo | Para quê |
+|---|---|---|
+| **Binário** (padrão) | `matriz_a.bin`, `matriz_b.bin` | rápido: ler 10000×10000 leva ~1 s, contra dezenas de segundos em CSV |
+| CSV | `matriz_a.csv`, `matriz_b.csv` | digitar à mão, abrir no Excel ou num editor de texto |
 
-`scripts/gerar_matriz.py` gera **as duas matrizes numa única execução** (`matriz_a.csv` e `matriz_b.csv`), N×N, com valores inteiros aleatórios de 0 a 99. A única coisa perguntada é o tamanho — as duas saem sempre do mesmo tamanho, mas com conteúdo distinto entre si.
+Se existirem os dois (`.bin` e `.csv`), vale o **mais recente**. Os resultados (`resultado_<metodo>.bin`)
+são sempre binários; o conversor (abaixo) transforma em CSV quando for preciso ver.
 
-### Rodar
+Também dá para criar as matrizes pela interface (aba 1; ver `manual-rodar.md`, seção 1).
+
+## Opção 1: gerador (recomendado)
+
+Dois programas fazem a mesma coisa, um na GPU e outro na CPU. Os dois geram **exatamente as mesmas
+matrizes** para a mesma semente, porque cada elemento é calculado só a partir de (semente, matriz,
+posição), sem depender dos outros (`src/comum/aleatorio.h`). Isso também permite que, na GPU, cada
+thread sorteie o seu elemento sozinha.
+
+| Programa | Onde sorteia | Quando usar |
+|---|---|---|
+| `bin/gerar_matriz_gpu` | GPU (uma thread por elemento) | máquina com GPU NVIDIA (o `make` só compila com `nvcc`) |
+| `bin/gerar_matriz` | CPU | máquina sem GPU; resultado idêntico |
 
 ```
-wsl bash -c "cd dados && python3 ../scripts/gerar_matriz.py"
+gerar_matriz_gpu <N> [semente] [minimo maximo]
 ```
 
-Pergunta:
+- `N`: tamanho (as duas matrizes saem N×N, então a multiplicação é sempre compatível);
+- `semente`: repete as mesmas matrizes; sem ela (ou com `-`) usa o relógio e imprime a semente usada;
+- `minimo maximo`: intervalo dos inteiros sorteados (padrão 0 a 99).
 
-```
-Tamanho das matrizes:
-```
-
-Digitar um número inteiro (ex.: `300`) e apertar Enter.
+Grava `matriz_a.bin` e `matriz_b.bin` e apaga `matriz_a.csv`/`matriz_b.csv` antigos da pasta.
 
 ### Exemplo
 
 ```
-$ wsl bash -c "cd dados && python3 ../scripts/gerar_matriz.py"
-Tamanho das matrizes: 300
-matriz_a.csv e matriz_b.csv geradas: 300x300, valores aleatorios de 0 a 99
+$ wsl bash -c "cd dados && ../bin/gerar_matriz_gpu 2000 42"
+Gerador (GPU): matriz_a.bin e matriz_b.bin 2000x2000, valores 0 a 99, semente 42 | geracao: ... s | copia_d2h: ... s | escrita: ... s
 ```
 
-Como as matrizes são sempre quadradas (N×N) neste trabalho e as duas saem com o mesmo N na mesma execução, a compatibilidade pra multiplicação (colunas de A = linhas de B) já sai garantida — não precisa se preocupar em digitar tamanhos diferentes.
+O gerador imprime quanto tempo levou cada etapa: o sorteio na GPU, a cópia GPU→CPU e a gravação
+do arquivo.
 
-## Opção 2 — Editar manualmente
+## Opção 2: digitar à mão (CSV)
 
-Abrir `dados/matriz_a.csv`/`dados/matriz_b.csv` num editor de texto e digitar os valores: uma linha do arquivo = uma linha da matriz, valores separados por vírgula, sem cabeçalho. Ex. matriz 3×3:
+Criar `dados/matriz_a.csv`/`dados/matriz_b.csv` num editor: uma linha do arquivo por linha da
+matriz, valores separados por vírgula, sem cabeçalho. Ex. matriz 3×3:
 
 ```
 1,6,4
@@ -40,8 +56,31 @@ Abrir `dados/matriz_a.csv`/`dados/matriz_b.csv` num editor de texto e digitar os
 4,8,2
 ```
 
-Útil pra matrizes pequenas de teste (2×2, 3×3, 4×4), conferíveis de cabeça. Pros testes de desempenho (N = 1000, 2000, 3000, 4000), usar a Opção 1 ou a bateria automática `scripts/rodar_testes.sh` (ver `manual-rodar.md`).
+Útil para matrizes pequenas (2×2, 3×3, 4×4), conferíveis de cabeça. Como o CSV acabou de ser
+salvo, ele é mais recente que qualquer `.bin` antigo da pasta e é o que vale.
+
+## Converter entre binário e CSV
+
+```
+wsl bash -c "cd dados && ../bin/converter_matriz resultado_sequencial.bin resultado_sequencial.csv"
+wsl bash -c "cd dados && ../bin/converter_matriz minha_matriz.csv matriz_a.bin"
+```
+
+O formato de cada lado vem da extensão (`.bin` = binário, outra = CSV).
+
+## O formato binário
+
+```
+bytes 0-7    assinatura "MATRIZB1"
+bytes 8-11   linhas  (int32)
+bytes 12-15  colunas (int32)
+bytes 16-    linhas × colunas números double, linha por linha
+```
+
+Ordem de bytes da máquina (little-endian no x86). Como cada linha fica numa posição fixa do arquivo,
+fork, pthreads e OpenMP gravam o resultado **em paralelo direto no arquivo final**: cada worker
+escreve as suas linhas na posição delas (`pwrite`), sem arquivos de parte para juntar depois.
 
 ## Depois de gerar
 
-Ver `manual-rodar.md` pra compilar e executar as versões (sequencial/fork/pthreads/openmp) sobre as matrizes geradas.
+Ver `manual-rodar.md` para compilar e executar as versões sobre as matrizes geradas.

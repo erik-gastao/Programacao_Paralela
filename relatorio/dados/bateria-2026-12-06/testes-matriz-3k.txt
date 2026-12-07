@@ -1,0 +1,1453 @@
+################################################################
+# Multiplicacao de matrizes
+# Matriz: 3000 x 3000
+# Data: 2026-12-06 20:55:45
+# CPU: Intel(R) Core(TM) i5-9400F CPU @ 2.90GHz, 6 CPUs logicas
+# GPU: NVIDIA GeForce RTX 2060, 12288 MiB
+# Compilacao: gcc -std=c11 -Wall -Wextra -O2 (+ -pthread / -fopenmp); ; Build cuda_13.3.r13.3/compiler.38244171_0
+# Pasta de execucao: /home/erikg/programacao_paralela/testes/N3000
+################################################################
+
+================================================================
+PROMPT: $ echo 3000 | python3 gerar_matriz.py   [execucao 1 de 1]
+----------------------------------------------------------------
+Tamanho das matrizes: matriz_a.csv e matriz_b.csv geradas: 3000x3000, valores aleatorios de 0 a 99
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 4.332 s]
+
+****************************************************************
+RESUMO: $ echo 3000 | python3 gerar_matriz.py   (1 execucoes, 0 com erro)
+  mediana tempo total do processo: 4.332000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./cod_sequencial   [execucao 1 de 5]
+----------------------------------------------------------------
+Sequencial: 3000x3000 * 3000x3000 -> tempo de multiplicacao: 21.098266 s
+Sequencial: escrevendo resultado...
+Sequencial: resultado escrito em 'resultado_sequencial.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 25.454 s]
+
+================================================================
+PROMPT: $ ./cod_sequencial   [execucao 2 de 5]
+----------------------------------------------------------------
+Sequencial: 3000x3000 * 3000x3000 -> tempo de multiplicacao: 21.162158 s
+Sequencial: escrevendo resultado...
+Sequencial: resultado escrito em 'resultado_sequencial.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 25.544 s]
+
+================================================================
+PROMPT: $ ./cod_sequencial   [execucao 3 de 5]
+----------------------------------------------------------------
+Sequencial: 3000x3000 * 3000x3000 -> tempo de multiplicacao: 20.796555 s
+Sequencial: escrevendo resultado...
+Sequencial: resultado escrito em 'resultado_sequencial.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 25.174 s]
+
+================================================================
+PROMPT: $ ./cod_sequencial   [execucao 4 de 5]
+----------------------------------------------------------------
+Sequencial: 3000x3000 * 3000x3000 -> tempo de multiplicacao: 21.141596 s
+Sequencial: escrevendo resultado...
+Sequencial: resultado escrito em 'resultado_sequencial.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 25.525 s]
+
+================================================================
+PROMPT: $ ./cod_sequencial   [execucao 5 de 5]
+----------------------------------------------------------------
+Sequencial: 3000x3000 * 3000x3000 -> tempo de multiplicacao: 20.795702 s
+Sequencial: escrevendo resultado...
+Sequencial: resultado escrito em 'resultado_sequencial.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 25.184 s]
+
+****************************************************************
+RESUMO: $ ./cod_sequencial   (5 execucoes, 0 com erro)
+  tempos medidos (s): 21.098266 21.162158 20.796555 21.141596 20.795702
+  MEDIA tempo medido: 20.998855 s   (desvio padrao 0.186495)
+  mediana tempo medido: 21.098266 s   (min 20.795702 | max 21.162158)
+  mediana tempo total do processo: 25.454000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./cod_fork 2   [execucao 1 de 5]
+----------------------------------------------------------------
+Fork (2 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 11.740735 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 14.569 s]
+
+================================================================
+PROMPT: $ ./cod_fork 2   [execucao 2 de 5]
+----------------------------------------------------------------
+Fork (2 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 12.150174 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 14.954 s]
+
+================================================================
+PROMPT: $ ./cod_fork 2   [execucao 3 de 5]
+----------------------------------------------------------------
+Fork (2 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 12.047671 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 14.867 s]
+
+================================================================
+PROMPT: $ ./cod_fork 2   [execucao 4 de 5]
+----------------------------------------------------------------
+Fork (2 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 11.633853 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 14.455 s]
+
+================================================================
+PROMPT: $ ./cod_fork 2   [execucao 5 de 5]
+----------------------------------------------------------------
+Fork (2 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 11.715258 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 14.538 s]
+
+****************************************************************
+RESUMO: $ ./cod_fork 2   (5 execucoes, 0 com erro)
+  tempos medidos (s): 11.740735 12.150174 12.047671 11.633853 11.715258
+  MEDIA tempo medido: 11.857538 s   (desvio padrao 0.226775)
+  mediana tempo medido: 11.740735 s   (min 11.633853 | max 12.150174)
+  mediana tempo total do processo: 14.569000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./cod_fork 4   [execucao 1 de 5]
+----------------------------------------------------------------
+Fork (4 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.263443 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.291 s]
+
+================================================================
+PROMPT: $ ./cod_fork 4   [execucao 2 de 5]
+----------------------------------------------------------------
+Fork (4 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.322056 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.377 s]
+
+================================================================
+PROMPT: $ ./cod_fork 4   [execucao 3 de 5]
+----------------------------------------------------------------
+Fork (4 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.162563 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.240 s]
+
+================================================================
+PROMPT: $ ./cod_fork 4   [execucao 4 de 5]
+----------------------------------------------------------------
+Fork (4 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.323879 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.347 s]
+
+================================================================
+PROMPT: $ ./cod_fork 4   [execucao 5 de 5]
+----------------------------------------------------------------
+Fork (4 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.495942 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.542 s]
+
+****************************************************************
+RESUMO: $ ./cod_fork 4   (5 execucoes, 0 com erro)
+  tempos medidos (s): 6.263443 6.322056 6.162563 6.323879 6.495942
+  MEDIA tempo medido: 6.313577 s   (desvio padrao 0.121196)
+  mediana tempo medido: 6.322056 s   (min 6.162563 | max 6.495942)
+  mediana tempo total do processo: 8.347000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./cod_fork 6   [execucao 1 de 5]
+----------------------------------------------------------------
+Fork (6 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 5.210043 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 7.028 s]
+
+================================================================
+PROMPT: $ ./cod_fork 6   [execucao 2 de 5]
+----------------------------------------------------------------
+Fork (6 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 5.417055 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 7.234 s]
+
+================================================================
+PROMPT: $ ./cod_fork 6   [execucao 3 de 5]
+----------------------------------------------------------------
+Fork (6 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 5.201411 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 7.073 s]
+
+================================================================
+PROMPT: $ ./cod_fork 6   [execucao 4 de 5]
+----------------------------------------------------------------
+Fork (6 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 5.177368 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 7.006 s]
+
+================================================================
+PROMPT: $ ./cod_fork 6   [execucao 5 de 5]
+----------------------------------------------------------------
+Fork (6 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 5.752716 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 7.598 s]
+
+****************************************************************
+RESUMO: $ ./cod_fork 6   (5 execucoes, 0 com erro)
+  tempos medidos (s): 5.210043 5.417055 5.201411 5.177368 5.752716
+  MEDIA tempo medido: 5.351719 s   (desvio padrao 0.243993)
+  mediana tempo medido: 5.210043 s   (min 5.177368 | max 5.752716)
+  mediana tempo total do processo: 7.073000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./cod_fork 8   [execucao 1 de 5]
+----------------------------------------------------------------
+Fork (8 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 7.648650 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 9.583 s]
+
+================================================================
+PROMPT: $ ./cod_fork 8   [execucao 2 de 5]
+----------------------------------------------------------------
+Fork (8 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 7.311676 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 9.196 s]
+
+================================================================
+PROMPT: $ ./cod_fork 8   [execucao 3 de 5]
+----------------------------------------------------------------
+Fork (8 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 7.659157 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 9.488 s]
+
+================================================================
+PROMPT: $ ./cod_fork 8   [execucao 4 de 5]
+----------------------------------------------------------------
+Fork (8 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 7.600826 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 9.489 s]
+
+================================================================
+PROMPT: $ ./cod_fork 8   [execucao 5 de 5]
+----------------------------------------------------------------
+Fork (8 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 7.490947 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 9.376 s]
+
+****************************************************************
+RESUMO: $ ./cod_fork 8   (5 execucoes, 0 com erro)
+  tempos medidos (s): 7.648650 7.311676 7.659157 7.600826 7.490947
+  MEDIA tempo medido: 7.542251 s   (desvio padrao 0.145100)
+  mediana tempo medido: 7.600826 s   (min 7.311676 | max 7.659157)
+  mediana tempo total do processo: 9.488000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./cod_fork 16   [execucao 1 de 5]
+----------------------------------------------------------------
+Fork (16 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.537111 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.386 s]
+
+================================================================
+PROMPT: $ ./cod_fork 16   [execucao 2 de 5]
+----------------------------------------------------------------
+Fork (16 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.513144 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.481 s]
+
+================================================================
+PROMPT: $ ./cod_fork 16   [execucao 3 de 5]
+----------------------------------------------------------------
+Fork (16 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.795481 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.663 s]
+
+================================================================
+PROMPT: $ ./cod_fork 16   [execucao 4 de 5]
+----------------------------------------------------------------
+Fork (16 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.392734 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.242 s]
+
+================================================================
+PROMPT: $ ./cod_fork 16   [execucao 5 de 5]
+----------------------------------------------------------------
+Fork (16 processos): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 7.232742 s
+Fork: escrevendo resultado em paralelo...
+Fork: resultado escrito em 'resultado_fork.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 9.281 s]
+
+****************************************************************
+RESUMO: $ ./cod_fork 16   (5 execucoes, 0 com erro)
+  tempos medidos (s): 6.537111 6.513144 6.795481 6.392734 7.232742
+  MEDIA tempo medido: 6.694242 s   (desvio padrao 0.334897)
+  mediana tempo medido: 6.537111 s   (min 6.392734 | max 7.232742)
+  mediana tempo total do processo: 8.481000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./cod_pthreads 2   [execucao 1 de 5]
+----------------------------------------------------------------
+Pthreads (2 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 11.261500 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 14.199 s]
+
+================================================================
+PROMPT: $ ./cod_pthreads 2   [execucao 2 de 5]
+----------------------------------------------------------------
+Pthreads (2 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 10.855456 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 13.773 s]
+
+================================================================
+PROMPT: $ ./cod_pthreads 2   [execucao 3 de 5]
+----------------------------------------------------------------
+Pthreads (2 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 11.722650 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 14.621 s]
+
+================================================================
+PROMPT: $ ./cod_pthreads 2   [execucao 4 de 5]
+----------------------------------------------------------------
+Pthreads (2 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 10.984933 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 13.899 s]
+
+================================================================
+PROMPT: $ ./cod_pthreads 2   [execucao 5 de 5]
+----------------------------------------------------------------
+Pthreads (2 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 11.050444 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 13.950 s]
+
+****************************************************************
+RESUMO: $ ./cod_pthreads 2   (5 execucoes, 0 com erro)
+  tempos medidos (s): 11.261500 10.855456 11.722650 10.984933 11.050444
+  MEDIA tempo medido: 11.174997 s   (desvio padrao 0.339540)
+  mediana tempo medido: 11.050444 s   (min 10.855456 | max 11.722650)
+  mediana tempo total do processo: 13.950000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./cod_pthreads 4   [execucao 1 de 5]
+----------------------------------------------------------------
+Pthreads (4 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.024616 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.111 s]
+
+================================================================
+PROMPT: $ ./cod_pthreads 4   [execucao 2 de 5]
+----------------------------------------------------------------
+Pthreads (4 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.131912 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.280 s]
+
+================================================================
+PROMPT: $ ./cod_pthreads 4   [execucao 3 de 5]
+----------------------------------------------------------------
+Pthreads (4 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.229846 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.326 s]
+
+================================================================
+PROMPT: $ ./cod_pthreads 4   [execucao 4 de 5]
+----------------------------------------------------------------
+Pthreads (4 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 5.756036 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 7.909 s]
+
+================================================================
+PROMPT: $ ./cod_pthreads 4   [execucao 5 de 5]
+----------------------------------------------------------------
+Pthreads (4 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.085188 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.182 s]
+
+****************************************************************
+RESUMO: $ ./cod_pthreads 4   (5 execucoes, 0 com erro)
+  tempos medidos (s): 6.024616 6.131912 6.229846 5.756036 6.085188
+  MEDIA tempo medido: 6.045520 s   (desvio padrao 0.178361)
+  mediana tempo medido: 6.085188 s   (min 5.756036 | max 6.229846)
+  mediana tempo total do processo: 8.182000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./cod_pthreads 6   [execucao 1 de 5]
+----------------------------------------------------------------
+Pthreads (6 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 4.990080 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 6.849 s]
+
+================================================================
+PROMPT: $ ./cod_pthreads 6   [execucao 2 de 5]
+----------------------------------------------------------------
+Pthreads (6 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 4.665469 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 6.544 s]
+
+================================================================
+PROMPT: $ ./cod_pthreads 6   [execucao 3 de 5]
+----------------------------------------------------------------
+Pthreads (6 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 4.646877 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 6.552 s]
+
+================================================================
+PROMPT: $ ./cod_pthreads 6   [execucao 4 de 5]
+----------------------------------------------------------------
+Pthreads (6 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 5.201281 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 7.084 s]
+
+================================================================
+PROMPT: $ ./cod_pthreads 6   [execucao 5 de 5]
+----------------------------------------------------------------
+Pthreads (6 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 5.408165 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 7.280 s]
+
+****************************************************************
+RESUMO: $ ./cod_pthreads 6   (5 execucoes, 0 com erro)
+  tempos medidos (s): 4.990080 4.665469 4.646877 5.201281 5.408165
+  MEDIA tempo medido: 4.982374 s   (desvio padrao 0.332515)
+  mediana tempo medido: 4.990080 s   (min 4.646877 | max 5.408165)
+  mediana tempo total do processo: 6.849000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./cod_pthreads 8   [execucao 1 de 5]
+----------------------------------------------------------------
+Pthreads (8 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 7.473234 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 9.414 s]
+
+================================================================
+PROMPT: $ ./cod_pthreads 8   [execucao 2 de 5]
+----------------------------------------------------------------
+Pthreads (8 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 7.368061 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 9.242 s]
+
+================================================================
+PROMPT: $ ./cod_pthreads 8   [execucao 3 de 5]
+----------------------------------------------------------------
+Pthreads (8 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 7.162422 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 9.104 s]
+
+================================================================
+PROMPT: $ ./cod_pthreads 8   [execucao 4 de 5]
+----------------------------------------------------------------
+Pthreads (8 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 7.430267 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 9.400 s]
+
+================================================================
+PROMPT: $ ./cod_pthreads 8   [execucao 5 de 5]
+----------------------------------------------------------------
+Pthreads (8 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 8.646112 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 10.507 s]
+
+****************************************************************
+RESUMO: $ ./cod_pthreads 8   (5 execucoes, 0 com erro)
+  tempos medidos (s): 7.473234 7.368061 7.162422 7.430267 8.646112
+  MEDIA tempo medido: 7.616019 s   (desvio padrao 0.588051)
+  mediana tempo medido: 7.430267 s   (min 7.162422 | max 8.646112)
+  mediana tempo total do processo: 9.400000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./cod_pthreads 16   [execucao 1 de 5]
+----------------------------------------------------------------
+Pthreads (16 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.842130 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.707 s]
+
+================================================================
+PROMPT: $ ./cod_pthreads 16   [execucao 2 de 5]
+----------------------------------------------------------------
+Pthreads (16 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.558017 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.476 s]
+
+================================================================
+PROMPT: $ ./cod_pthreads 16   [execucao 3 de 5]
+----------------------------------------------------------------
+Pthreads (16 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.928347 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.824 s]
+
+================================================================
+PROMPT: $ ./cod_pthreads 16   [execucao 4 de 5]
+----------------------------------------------------------------
+Pthreads (16 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 7.666173 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 9.562 s]
+
+================================================================
+PROMPT: $ ./cod_pthreads 16   [execucao 5 de 5]
+----------------------------------------------------------------
+Pthreads (16 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.307858 s
+Pthreads: escrevendo resultado em paralelo...
+Pthreads: resultado escrito em 'resultado_pthreads.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.224 s]
+
+****************************************************************
+RESUMO: $ ./cod_pthreads 16   (5 execucoes, 0 com erro)
+  tempos medidos (s): 6.842130 6.558017 6.928347 7.666173 6.307858
+  MEDIA tempo medido: 6.860505 s   (desvio padrao 0.512581)
+  mediana tempo medido: 6.842130 s   (min 6.307858 | max 7.666173)
+  mediana tempo total do processo: 8.707000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./cod_openmp 2   [execucao 1 de 5]
+----------------------------------------------------------------
+OpenMP (2 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 11.508729 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 14.446 s]
+
+================================================================
+PROMPT: $ ./cod_openmp 2   [execucao 2 de 5]
+----------------------------------------------------------------
+OpenMP (2 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 11.473470 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 14.658 s]
+
+================================================================
+PROMPT: $ ./cod_openmp 2   [execucao 3 de 5]
+----------------------------------------------------------------
+OpenMP (2 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 11.154622 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 14.095 s]
+
+================================================================
+PROMPT: $ ./cod_openmp 2   [execucao 4 de 5]
+----------------------------------------------------------------
+OpenMP (2 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 11.236880 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 14.140 s]
+
+================================================================
+PROMPT: $ ./cod_openmp 2   [execucao 5 de 5]
+----------------------------------------------------------------
+OpenMP (2 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 11.324706 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 14.237 s]
+
+****************************************************************
+RESUMO: $ ./cod_openmp 2   (5 execucoes, 0 com erro)
+  tempos medidos (s): 11.508729 11.473470 11.154622 11.236880 11.324706
+  MEDIA tempo medido: 11.339681 s   (desvio padrao 0.151258)
+  mediana tempo medido: 11.324706 s   (min 11.154622 | max 11.508729)
+  mediana tempo total do processo: 14.237000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./cod_openmp 4   [execucao 1 de 5]
+----------------------------------------------------------------
+OpenMP (4 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 5.998767 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.118 s]
+
+================================================================
+PROMPT: $ ./cod_openmp 4   [execucao 2 de 5]
+----------------------------------------------------------------
+OpenMP (4 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 5.966201 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.084 s]
+
+================================================================
+PROMPT: $ ./cod_openmp 4   [execucao 3 de 5]
+----------------------------------------------------------------
+OpenMP (4 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 5.983757 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.163 s]
+
+================================================================
+PROMPT: $ ./cod_openmp 4   [execucao 4 de 5]
+----------------------------------------------------------------
+OpenMP (4 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.477489 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.755 s]
+
+================================================================
+PROMPT: $ ./cod_openmp 4   [execucao 5 de 5]
+----------------------------------------------------------------
+OpenMP (4 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.054302 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.204 s]
+
+****************************************************************
+RESUMO: $ ./cod_openmp 4   (5 execucoes, 0 com erro)
+  tempos medidos (s): 5.998767 5.966201 5.983757 6.477489 6.054302
+  MEDIA tempo medido: 6.096103 s   (desvio padrao 0.215739)
+  mediana tempo medido: 5.998767 s   (min 5.966201 | max 6.477489)
+  mediana tempo total do processo: 8.163000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./cod_openmp 6   [execucao 1 de 5]
+----------------------------------------------------------------
+OpenMP (6 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 4.652249 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 6.721 s]
+
+================================================================
+PROMPT: $ ./cod_openmp 6   [execucao 2 de 5]
+----------------------------------------------------------------
+OpenMP (6 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 4.876003 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 6.761 s]
+
+================================================================
+PROMPT: $ ./cod_openmp 6   [execucao 3 de 5]
+----------------------------------------------------------------
+OpenMP (6 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 5.016717 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 6.874 s]
+
+================================================================
+PROMPT: $ ./cod_openmp 6   [execucao 4 de 5]
+----------------------------------------------------------------
+OpenMP (6 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 5.399270 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 7.291 s]
+
+================================================================
+PROMPT: $ ./cod_openmp 6   [execucao 5 de 5]
+----------------------------------------------------------------
+OpenMP (6 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 5.246457 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 7.114 s]
+
+****************************************************************
+RESUMO: $ ./cod_openmp 6   (5 execucoes, 0 com erro)
+  tempos medidos (s): 4.652249 4.876003 5.016717 5.399270 5.246457
+  MEDIA tempo medido: 5.038139 s   (desvio padrao 0.295580)
+  mediana tempo medido: 5.016717 s   (min 4.652249 | max 5.399270)
+  mediana tempo total do processo: 6.874000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./cod_openmp 8   [execucao 1 de 5]
+----------------------------------------------------------------
+OpenMP (8 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 7.600298 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 9.805 s]
+
+================================================================
+PROMPT: $ ./cod_openmp 8   [execucao 2 de 5]
+----------------------------------------------------------------
+OpenMP (8 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.843019 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.927 s]
+
+================================================================
+PROMPT: $ ./cod_openmp 8   [execucao 3 de 5]
+----------------------------------------------------------------
+OpenMP (8 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 7.514704 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 9.587 s]
+
+================================================================
+PROMPT: $ ./cod_openmp 8   [execucao 4 de 5]
+----------------------------------------------------------------
+OpenMP (8 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 7.455374 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 9.550 s]
+
+================================================================
+PROMPT: $ ./cod_openmp 8   [execucao 5 de 5]
+----------------------------------------------------------------
+OpenMP (8 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.865302 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.952 s]
+
+****************************************************************
+RESUMO: $ ./cod_openmp 8   (5 execucoes, 0 com erro)
+  tempos medidos (s): 7.600298 6.843019 7.514704 7.455374 6.865302
+  MEDIA tempo medido: 7.255739 s   (desvio padrao 0.370276)
+  mediana tempo medido: 7.455374 s   (min 6.843019 | max 7.600298)
+  mediana tempo total do processo: 9.550000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./cod_openmp 16   [execucao 1 de 5]
+----------------------------------------------------------------
+OpenMP (16 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.508388 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.418 s]
+
+================================================================
+PROMPT: $ ./cod_openmp 16   [execucao 2 de 5]
+----------------------------------------------------------------
+OpenMP (16 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.804252 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.729 s]
+
+================================================================
+PROMPT: $ ./cod_openmp 16   [execucao 3 de 5]
+----------------------------------------------------------------
+OpenMP (16 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.240556 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.143 s]
+
+================================================================
+PROMPT: $ ./cod_openmp 16   [execucao 4 de 5]
+----------------------------------------------------------------
+OpenMP (16 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.071475 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.201 s]
+
+================================================================
+PROMPT: $ ./cod_openmp 16   [execucao 5 de 5]
+----------------------------------------------------------------
+OpenMP (16 threads): 3000x3000 * 3000x3000 -> tempo de multiplicacao: 6.793384 s
+OpenMP: escrevendo resultado em paralelo...
+OpenMP: resultado escrito em 'resultado_openmp.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 8.753 s]
+
+****************************************************************
+RESUMO: $ ./cod_openmp 16   (5 execucoes, 0 com erro)
+  tempos medidos (s): 6.508388 6.804252 6.240556 6.071475 6.793384
+  MEDIA tempo medido: 6.483611 s   (desvio padrao 0.327229)
+  mediana tempo medido: 6.508388 s   (min 6.071475 | max 6.804252)
+  mediana tempo total do processo: 8.418000 s
+****************************************************************
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 2 ./cod_mpi   [execucao 1 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (2 processos) -> tempo de multiplicacao: 11.397768 s | comunicacao: 0.157369 s | calculo: 11.240381 s | espera: 0.000018 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 17.099 s]
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 2 ./cod_mpi   [execucao 2 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (2 processos) -> tempo de multiplicacao: 11.261054 s | comunicacao: 0.167856 s | calculo: 11.093186 s | espera: 0.000012 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 16.987 s]
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 2 ./cod_mpi   [execucao 3 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (2 processos) -> tempo de multiplicacao: 11.274579 s | comunicacao: 0.154055 s | calculo: 11.120513 s | espera: 0.000011 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 17.062 s]
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 2 ./cod_mpi   [execucao 4 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (2 processos) -> tempo de multiplicacao: 11.334588 s | comunicacao: 0.179455 s | calculo: 11.155119 s | espera: 0.000013 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 17.124 s]
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 2 ./cod_mpi   [execucao 5 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (2 processos) -> tempo de multiplicacao: 11.491860 s | comunicacao: 0.154229 s | calculo: 11.337619 s | espera: 0.000012 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 17.235 s]
+
+****************************************************************
+RESUMO: $ mpirun --oversubscribe -np 2 ./cod_mpi   (5 execucoes, 0 com erro)
+  tempos medidos (s): 11.397768 11.261054 11.274579 11.334588 11.491860
+  MEDIA tempo medido: 11.351970 s   (desvio padrao 0.095163)
+  mediana tempo medido: 11.334588 s   (min 11.261054 | max 11.491860)
+  mediana tempo total do processo: 17.099000 s
+****************************************************************
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 4 ./cod_mpi   [execucao 1 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (4 processos) -> tempo de multiplicacao: 9.396009 s | comunicacao: 0.211685 s | calculo: 9.184324 s | espera: 0.000000 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 15.304 s]
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 4 ./cod_mpi   [execucao 2 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (4 processos) -> tempo de multiplicacao: 9.476234 s | comunicacao: 0.224019 s | calculo: 9.252215 s | espera: 0.000000 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 15.383 s]
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 4 ./cod_mpi   [execucao 3 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (4 processos) -> tempo de multiplicacao: 9.442128 s | comunicacao: 0.223893 s | calculo: 9.218219 s | espera: 0.000015 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 15.301 s]
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 4 ./cod_mpi   [execucao 4 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (4 processos) -> tempo de multiplicacao: 9.420086 s | comunicacao: 0.218142 s | calculo: 9.201928 s | espera: 0.000016 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 15.288 s]
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 4 ./cod_mpi   [execucao 5 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (4 processos) -> tempo de multiplicacao: 9.679240 s | comunicacao: 0.227339 s | calculo: 9.451901 s | espera: 0.000000 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 15.506 s]
+
+****************************************************************
+RESUMO: $ mpirun --oversubscribe -np 4 ./cod_mpi   (5 execucoes, 0 com erro)
+  tempos medidos (s): 9.396009 9.476234 9.442128 9.420086 9.679240
+  MEDIA tempo medido: 9.482739 s   (desvio padrao 0.113745)
+  mediana tempo medido: 9.442128 s   (min 9.396009 | max 9.679240)
+  mediana tempo total do processo: 15.304000 s
+****************************************************************
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 6 ./cod_mpi   [execucao 1 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (6 processos) -> tempo de multiplicacao: 9.175376 s | comunicacao: 0.343871 s | calculo: 8.831485 s | espera: 0.000020 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 15.373 s]
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 6 ./cod_mpi   [execucao 2 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (6 processos) -> tempo de multiplicacao: 9.166835 s | comunicacao: 0.343894 s | calculo: 8.822941 s | espera: 0.000000 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 15.619 s]
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 6 ./cod_mpi   [execucao 3 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (6 processos) -> tempo de multiplicacao: 9.147557 s | comunicacao: 0.151496 s | calculo: 8.996061 s | espera: 0.000000 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 15.388 s]
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 6 ./cod_mpi   [execucao 4 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (6 processos) -> tempo de multiplicacao: 9.229831 s | comunicacao: 0.322895 s | calculo: 8.906936 s | espera: 0.000000 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 15.635 s]
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 6 ./cod_mpi   [execucao 5 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (6 processos) -> tempo de multiplicacao: 9.197621 s | comunicacao: 0.279466 s | calculo: 8.918155 s | espera: 0.000000 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 15.361 s]
+
+****************************************************************
+RESUMO: $ mpirun --oversubscribe -np 6 ./cod_mpi   (5 execucoes, 0 com erro)
+  tempos medidos (s): 9.175376 9.166835 9.147557 9.229831 9.197621
+  MEDIA tempo medido: 9.183444 s   (desvio padrao 0.031550)
+  mediana tempo medido: 9.175376 s   (min 9.147557 | max 9.229831)
+  mediana tempo total do processo: 15.388000 s
+****************************************************************
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 8 ./cod_mpi   [execucao 1 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (8 processos) -> tempo de multiplicacao: 9.687593 s | comunicacao: 0.238317 s | calculo: 9.449276 s | espera: 0.000000 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 15.954 s]
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 8 ./cod_mpi   [execucao 2 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (8 processos) -> tempo de multiplicacao: 9.096834 s | comunicacao: 0.209638 s | calculo: 8.887196 s | espera: 0.000000 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 15.337 s]
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 8 ./cod_mpi   [execucao 3 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (8 processos) -> tempo de multiplicacao: 9.607845 s | comunicacao: 0.253560 s | calculo: 9.354285 s | espera: 0.000000 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 15.743 s]
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 8 ./cod_mpi   [execucao 4 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (8 processos) -> tempo de multiplicacao: 10.392623 s | comunicacao: 0.201190 s | calculo: 10.191433 s | espera: 0.000000 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 16.633 s]
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 8 ./cod_mpi   [execucao 5 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (8 processos) -> tempo de multiplicacao: 10.336187 s | comunicacao: 0.243336 s | calculo: 10.092825 s | espera: 0.000026 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 16.519 s]
+
+****************************************************************
+RESUMO: $ mpirun --oversubscribe -np 8 ./cod_mpi   (5 execucoes, 0 com erro)
+  tempos medidos (s): 9.687593 9.096834 9.607845 10.392623 10.336187
+  MEDIA tempo medido: 9.824216 s   (desvio padrao 0.543086)
+  mediana tempo medido: 9.687593 s   (min 9.096834 | max 10.392623)
+  mediana tempo total do processo: 15.954000 s
+****************************************************************
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 16 ./cod_mpi   [execucao 1 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (16 processos) -> tempo de multiplicacao: 9.353612 s | comunicacao: 0.457590 s | calculo: 8.896022 s | espera: 0.000000 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 15.942 s]
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 16 ./cod_mpi   [execucao 2 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (16 processos) -> tempo de multiplicacao: 9.312645 s | comunicacao: 0.455295 s | calculo: 8.857350 s | espera: 0.000000 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 16.291 s]
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 16 ./cod_mpi   [execucao 3 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (16 processos) -> tempo de multiplicacao: 9.293756 s | comunicacao: 0.393550 s | calculo: 8.900206 s | espera: 0.000000 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 15.967 s]
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 16 ./cod_mpi   [execucao 4 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (16 processos) -> tempo de multiplicacao: 9.620506 s | comunicacao: 0.498566 s | calculo: 9.121940 s | espera: 0.000000 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 16.059 s]
+
+================================================================
+PROMPT: $ mpirun --oversubscribe -np 16 ./cod_mpi   [execucao 5 de 5]
+----------------------------------------------------------------
+MPI: 3000x3000 * 3000x3000 (16 processos) -> tempo de multiplicacao: 9.335504 s | comunicacao: 0.306675 s | calculo: 9.028829 s | espera: 0.000000 s
+MPI: escrevendo resultado...
+MPI: resultado escrito em 'resultado_mpi.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 15.624 s]
+
+****************************************************************
+RESUMO: $ mpirun --oversubscribe -np 16 ./cod_mpi   (5 execucoes, 0 com erro)
+  tempos medidos (s): 9.353612 9.312645 9.293756 9.620506 9.335504
+  MEDIA tempo medido: 9.383205 s   (desvio padrao 0.134576)
+  mediana tempo medido: 9.335504 s   (min 9.293756 | max 9.620506)
+  mediana tempo total do processo: 15.967000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./cod_cuda 8 ingenuo   [execucao 1 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 8x8, kernel ingenuo, grade 375x375, 9000000 threads) -> tempo de multiplicacao: 0.315175 s | copia_h2d: 0.020134 s | kernel: 0.255362 s | copia_d2h: 0.039679 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.355 s]
+
+================================================================
+PROMPT: $ ./cod_cuda 8 ingenuo   [execucao 2 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 8x8, kernel ingenuo, grade 375x375, 9000000 threads) -> tempo de multiplicacao: 0.330504 s | copia_h2d: 0.024041 s | kernel: 0.264801 s | copia_d2h: 0.041662 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.427 s]
+
+================================================================
+PROMPT: $ ./cod_cuda 8 ingenuo   [execucao 3 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 8x8, kernel ingenuo, grade 375x375, 9000000 threads) -> tempo de multiplicacao: 0.349155 s | copia_h2d: 0.022050 s | kernel: 0.284307 s | copia_d2h: 0.042798 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.321 s]
+
+================================================================
+PROMPT: $ ./cod_cuda 8 ingenuo   [execucao 4 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 8x8, kernel ingenuo, grade 375x375, 9000000 threads) -> tempo de multiplicacao: 0.360701 s | copia_h2d: 0.020112 s | kernel: 0.278303 s | copia_d2h: 0.062287 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.388 s]
+
+================================================================
+PROMPT: $ ./cod_cuda 8 ingenuo   [execucao 5 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 8x8, kernel ingenuo, grade 375x375, 9000000 threads) -> tempo de multiplicacao: 0.339453 s | copia_h2d: 0.023140 s | kernel: 0.273330 s | copia_d2h: 0.042983 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.370 s]
+
+****************************************************************
+RESUMO: $ ./cod_cuda 8 ingenuo   (5 execucoes, 0 com erro)
+  tempos medidos (s): 0.315175 0.330504 0.349155 0.360701 0.339453
+  MEDIA tempo medido: 0.338998 s   (desvio padrao 0.017422)
+  mediana tempo medido: 0.339453 s   (min 0.315175 | max 0.360701)
+  mediana tempo total do processo: 5.370000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./cod_cuda 8 tiling   [execucao 1 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 8x8, kernel tiling, grade 375x375, 9000000 threads) -> tempo de multiplicacao: 0.358053 s | copia_h2d: 0.020277 s | kernel: 0.275997 s | copia_d2h: 0.061778 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.376 s]
+
+================================================================
+PROMPT: $ ./cod_cuda 8 tiling   [execucao 2 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 8x8, kernel tiling, grade 375x375, 9000000 threads) -> tempo de multiplicacao: 0.323829 s | copia_h2d: 0.024902 s | kernel: 0.258539 s | copia_d2h: 0.040388 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.361 s]
+
+================================================================
+PROMPT: $ ./cod_cuda 8 tiling   [execucao 3 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 8x8, kernel tiling, grade 375x375, 9000000 threads) -> tempo de multiplicacao: 0.371444 s | copia_h2d: 0.024898 s | kernel: 0.279725 s | copia_d2h: 0.066822 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.387 s]
+
+================================================================
+PROMPT: $ ./cod_cuda 8 tiling   [execucao 4 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 8x8, kernel tiling, grade 375x375, 9000000 threads) -> tempo de multiplicacao: 0.320975 s | copia_h2d: 0.020555 s | kernel: 0.259727 s | copia_d2h: 0.040694 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.332 s]
+
+================================================================
+PROMPT: $ ./cod_cuda 8 tiling   [execucao 5 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 8x8, kernel tiling, grade 375x375, 9000000 threads) -> tempo de multiplicacao: 0.301338 s | copia_h2d: 0.020330 s | kernel: 0.240096 s | copia_d2h: 0.040911 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.270 s]
+
+****************************************************************
+RESUMO: $ ./cod_cuda 8 tiling   (5 execucoes, 0 com erro)
+  tempos medidos (s): 0.358053 0.323829 0.371444 0.320975 0.301338
+  MEDIA tempo medido: 0.335128 s   (desvio padrao 0.028784)
+  mediana tempo medido: 0.323829 s   (min 0.301338 | max 0.371444)
+  mediana tempo total do processo: 5.361000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./cod_cuda 16 ingenuo   [execucao 1 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 16x16, kernel ingenuo, grade 188x188, 9048064 threads) -> tempo de multiplicacao: 0.308195 s | copia_h2d: 0.021249 s | kernel: 0.244375 s | copia_d2h: 0.042571 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.323 s]
+
+================================================================
+PROMPT: $ ./cod_cuda 16 ingenuo   [execucao 2 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 16x16, kernel ingenuo, grade 188x188, 9048064 threads) -> tempo de multiplicacao: 0.355256 s | copia_h2d: 0.019309 s | kernel: 0.272440 s | copia_d2h: 0.063506 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.417 s]
+
+================================================================
+PROMPT: $ ./cod_cuda 16 ingenuo   [execucao 3 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 16x16, kernel ingenuo, grade 188x188, 9048064 threads) -> tempo de multiplicacao: 0.361659 s | copia_h2d: 0.024499 s | kernel: 0.266734 s | copia_d2h: 0.070426 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.407 s]
+
+================================================================
+PROMPT: $ ./cod_cuda 16 ingenuo   [execucao 4 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 16x16, kernel ingenuo, grade 188x188, 9048064 threads) -> tempo de multiplicacao: 0.320999 s | copia_h2d: 0.021151 s | kernel: 0.254681 s | copia_d2h: 0.045168 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.372 s]
+
+================================================================
+PROMPT: $ ./cod_cuda 16 ingenuo   [execucao 5 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 16x16, kernel ingenuo, grade 188x188, 9048064 threads) -> tempo de multiplicacao: 0.334430 s | copia_h2d: 0.020823 s | kernel: 0.273043 s | copia_d2h: 0.040564 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.304 s]
+
+****************************************************************
+RESUMO: $ ./cod_cuda 16 ingenuo   (5 execucoes, 0 com erro)
+  tempos medidos (s): 0.308195 0.355256 0.361659 0.320999 0.334430
+  MEDIA tempo medido: 0.336108 s   (desvio padrao 0.022526)
+  mediana tempo medido: 0.334430 s   (min 0.308195 | max 0.361659)
+  mediana tempo total do processo: 5.372000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./cod_cuda 16 tiling   [execucao 1 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 16x16, kernel tiling, grade 188x188, 9048064 threads) -> tempo de multiplicacao: 0.326820 s | copia_h2d: 0.020139 s | kernel: 0.267091 s | copia_d2h: 0.039590 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.359 s]
+
+================================================================
+PROMPT: $ ./cod_cuda 16 tiling   [execucao 2 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 16x16, kernel tiling, grade 188x188, 9048064 threads) -> tempo de multiplicacao: 0.317629 s | copia_h2d: 0.020534 s | kernel: 0.238025 s | copia_d2h: 0.059069 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.321 s]
+
+================================================================
+PROMPT: $ ./cod_cuda 16 tiling   [execucao 3 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 16x16, kernel tiling, grade 188x188, 9048064 threads) -> tempo de multiplicacao: 0.329174 s | copia_h2d: 0.019440 s | kernel: 0.255938 s | copia_d2h: 0.053797 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.336 s]
+
+================================================================
+PROMPT: $ ./cod_cuda 16 tiling   [execucao 4 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 16x16, kernel tiling, grade 188x188, 9048064 threads) -> tempo de multiplicacao: 0.332614 s | copia_h2d: 0.019592 s | kernel: 0.271354 s | copia_d2h: 0.041667 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.311 s]
+
+================================================================
+PROMPT: $ ./cod_cuda 16 tiling   [execucao 5 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 16x16, kernel tiling, grade 188x188, 9048064 threads) -> tempo de multiplicacao: 0.309375 s | copia_h2d: 0.019773 s | kernel: 0.244592 s | copia_d2h: 0.045010 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.285 s]
+
+****************************************************************
+RESUMO: $ ./cod_cuda 16 tiling   (5 execucoes, 0 com erro)
+  tempos medidos (s): 0.326820 0.317629 0.329174 0.332614 0.309375
+  MEDIA tempo medido: 0.323122 s   (desvio padrao 0.009481)
+  mediana tempo medido: 0.326820 s   (min 0.309375 | max 0.332614)
+  mediana tempo total do processo: 5.321000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./cod_cuda 32 ingenuo   [execucao 1 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 32x32, kernel ingenuo, grade 94x94, 9048064 threads) -> tempo de multiplicacao: 0.310373 s | copia_h2d: 0.019979 s | kernel: 0.250771 s | copia_d2h: 0.039623 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.356 s]
+
+================================================================
+PROMPT: $ ./cod_cuda 32 ingenuo   [execucao 2 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 32x32, kernel ingenuo, grade 94x94, 9048064 threads) -> tempo de multiplicacao: 0.331651 s | copia_h2d: 0.020234 s | kernel: 0.263572 s | copia_d2h: 0.047845 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.427 s]
+
+================================================================
+PROMPT: $ ./cod_cuda 32 ingenuo   [execucao 3 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 32x32, kernel ingenuo, grade 94x94, 9048064 threads) -> tempo de multiplicacao: 0.336760 s | copia_h2d: 0.019755 s | kernel: 0.254890 s | copia_d2h: 0.062115 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.378 s]
+
+================================================================
+PROMPT: $ ./cod_cuda 32 ingenuo   [execucao 4 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 32x32, kernel ingenuo, grade 94x94, 9048064 threads) -> tempo de multiplicacao: 0.330236 s | copia_h2d: 0.024763 s | kernel: 0.256881 s | copia_d2h: 0.048593 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.377 s]
+
+================================================================
+PROMPT: $ ./cod_cuda 32 ingenuo   [execucao 5 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 32x32, kernel ingenuo, grade 94x94, 9048064 threads) -> tempo de multiplicacao: 0.316642 s | copia_h2d: 0.022144 s | kernel: 0.251358 s | copia_d2h: 0.043139 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.415 s]
+
+****************************************************************
+RESUMO: $ ./cod_cuda 32 ingenuo   (5 execucoes, 0 com erro)
+  tempos medidos (s): 0.310373 0.331651 0.336760 0.330236 0.316642
+  MEDIA tempo medido: 0.325132 s   (desvio padrao 0.011109)
+  mediana tempo medido: 0.330236 s   (min 0.310373 | max 0.336760)
+  mediana tempo total do processo: 5.378000 s
+****************************************************************
+
+================================================================
+PROMPT: $ ./cod_cuda 32 tiling   [execucao 1 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 32x32, kernel tiling, grade 94x94, 9048064 threads) -> tempo de multiplicacao: 0.341512 s | copia_h2d: 0.019408 s | kernel: 0.265665 s | copia_d2h: 0.056438 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.375 s]
+
+================================================================
+PROMPT: $ ./cod_cuda 32 tiling   [execucao 2 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 32x32, kernel tiling, grade 94x94, 9048064 threads) -> tempo de multiplicacao: 0.326427 s | copia_h2d: 0.020209 s | kernel: 0.266576 s | copia_d2h: 0.039642 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.361 s]
+
+================================================================
+PROMPT: $ ./cod_cuda 32 tiling   [execucao 3 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 32x32, kernel tiling, grade 94x94, 9048064 threads) -> tempo de multiplicacao: 0.351834 s | copia_h2d: 0.019987 s | kernel: 0.290694 s | copia_d2h: 0.041153 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.323 s]
+
+================================================================
+PROMPT: $ ./cod_cuda 32 tiling   [execucao 4 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 32x32, kernel tiling, grade 94x94, 9048064 threads) -> tempo de multiplicacao: 0.365729 s | copia_h2d: 0.020306 s | kernel: 0.291140 s | copia_d2h: 0.054283 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.409 s]
+
+================================================================
+PROMPT: $ ./cod_cuda 32 tiling   [execucao 5 de 5]
+----------------------------------------------------------------
+CUDA: 3000x3000 * 3000x3000 (bloco 32x32, kernel tiling, grade 94x94, 9048064 threads) -> tempo de multiplicacao: 0.318123 s | copia_h2d: 0.020252 s | kernel: 0.254463 s | copia_d2h: 0.043407 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.csv'
+----------------------------------------------------------------
+[codigo de saida: 0 | tempo total do processo (leitura + calculo + escrita): 5.357 s]
+
+****************************************************************
+RESUMO: $ ./cod_cuda 32 tiling   (5 execucoes, 0 com erro)
+  tempos medidos (s): 0.341512 0.326427 0.351834 0.365729 0.318123
+  MEDIA tempo medido: 0.340725 s   (desvio padrao 0.019134)
+  mediana tempo medido: 0.341512 s   (min 0.318123 | max 0.365729)
+  mediana tempo total do processo: 5.361000 s
+****************************************************************
+

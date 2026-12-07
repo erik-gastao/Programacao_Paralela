@@ -5,11 +5,16 @@
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <sched.h>
+#include <stdint.h>
+#include <sys/stat.h>
+#include <sys/types.h>
 #include <unistd.h>
 #include "matriz.h"
 
-/* Funcoes comuns a todas as versoes: leitura/escrita de CSV, pergunta do
+/* Funcoes comuns a todas as versoes: leitura/escrita de matrizes (binario
+   e CSV), pergunta do
    numero de workers e afinidade de CPU. Nenhuma funcao daqui cria
    paralelismo sozinha. Antes de cada funcao, um aviso diz quem a executa:
      FUNCAO EXECUTADA EM PARALELO -> chamada dentro de um TRECHO PARALELO,
@@ -148,57 +153,191 @@ void escrever_matriz_csv(const char *caminho, Matriz m) {
     fclose(arquivo);
 }
 
-/* >>>>> FUNCAO EXECUTADA EM PARALELO (por cada processo/thread) <<<<< */
-/* Chamada por cada processo/thread na fase de escrita.
-   Escreve so as linhas [linha_inicio, linha_fim) de m num arquivo proprio.
-   Usado pelas versoes paralelas: cada processo/thread grava sua parte num
-   arquivo separado (sem disputa de lock), concatenados depois. */
-void escrever_bloco_csv(const char *caminho, Matriz m, int linha_inicio, int linha_fim) {
-    FILE *arquivo = fopen(caminho, "w");
+/* ---- Formato binario ----
+   Bem mais rapido que CSV: ler e gravar viram copias de bytes (fread/
+   fwrite), sem converter texto <-> numero. Layout do arquivo:
+     bytes 0-7   assinatura "MATRIZB1"
+     bytes 8-11  linhas  (int32)
+     bytes 12-15 colunas (int32)
+     bytes 16-   linhas*colunas doubles, linha por linha (row-major)
+   Inteiros e doubles na ordem de bytes da maquina (little-endian no x86).
+   Com N = 10000 o arquivo tem ~800 MB (o CSV tem ~300 MB, mas leva dezenas
+   de segundos para ser convertido; o binario sai na velocidade do disco). */
+
+#define ASSINATURA_BIN "MATRIZB1"
+#define TAM_ASSINATURA 8
+#define TAM_CABECALHO (TAM_ASSINATURA + 2 * (long)sizeof(int32_t))
+
+static int termina_com(const char *texto, const char *sufixo) {
+    size_t t = strlen(texto), s = strlen(sufixo);
+    return t >= s && strcmp(texto + t - s, sufixo) == 0;
+}
+
+/* Grava o cabecalho e reserva o tamanho final do arquivo (com zeros), para
+   que varios workers possam depois gravar cada um o seu bloco de linhas na
+   posicao certa, ao mesmo tempo (escrever_bloco_bin). */
+static void gravar_cabecalho(FILE *arquivo, const char *caminho, int linhas, int colunas) {
+    int32_t dims[2] = {linhas, colunas};
+    if (fwrite(ASSINATURA_BIN, 1, TAM_ASSINATURA, arquivo) != TAM_ASSINATURA ||
+        fwrite(dims, sizeof(int32_t), 2, arquivo) != 2) {
+        fprintf(stderr, "Erro ao gravar '%s': %s\n", caminho, strerror(errno));
+        exit(1);
+    }
+}
+
+/* >>>>> FUNCAO SEQUENCIAL (so o processo/thread principal) <<<<<<<<<< */
+/* Le um arquivo binario (formato acima) para uma Matriz. Aborta se o
+   arquivo nao abre, nao tem a assinatura ou esta truncado. */
+Matriz ler_matriz_bin(const char *caminho) {
+    FILE *arquivo = fopen(caminho, "rb");
+    if (!arquivo) {
+        fprintf(stderr, "Erro ao abrir '%s': %s\n", caminho, strerror(errno));
+        exit(1);
+    }
+    char assinatura[TAM_ASSINATURA];
+    int32_t dims[2];
+    if (fread(assinatura, 1, TAM_ASSINATURA, arquivo) != TAM_ASSINATURA ||
+        memcmp(assinatura, ASSINATURA_BIN, TAM_ASSINATURA) != 0 ||
+        fread(dims, sizeof(int32_t), 2, arquivo) != 2 || dims[0] < 1 || dims[1] < 1) {
+        fprintf(stderr, "Erro: '%s' nao e uma matriz binaria valida\n", caminho);
+        exit(1);
+    }
+    Matriz m = {dims[0], dims[1], malloc((size_t)dims[0] * sizeof(double *))};
+    if (!m.dados) { perror("malloc"); exit(1); }
+    for (int i = 0; i < m.linhas; i++) {
+        m.dados[i] = malloc((size_t)m.colunas * sizeof(double));
+        if (!m.dados[i]) { perror("malloc"); exit(1); }
+        if (fread(m.dados[i], sizeof(double), (size_t)m.colunas, arquivo) != (size_t)m.colunas) {
+            fprintf(stderr, "Erro: '%s' truncado (linha %d de %d)\n", caminho, i + 1, m.linhas);
+            exit(1);
+        }
+    }
+    fclose(arquivo);
+    return m;
+}
+
+/* >>>>> FUNCAO SEQUENCIAL (so o processo/thread principal) <<<<<<<<<< */
+/* Grava um vetor row-major de linhas*colunas doubles em binario (usado
+   pelos geradores e pelo CUDA, que ja tem a matriz contigua). */
+void escrever_contiguo_bin(const char *caminho, const double *v, int linhas, int colunas) {
+    FILE *arquivo = fopen(caminho, "wb");
     if (!arquivo) {
         fprintf(stderr, "Erro ao criar '%s': %s\n", caminho, strerror(errno));
         exit(1);
     }
-    for (int i = linha_inicio; i < linha_fim; i++) {
-        for (int j = 0; j < m.colunas; j++) {
-            fprintf(arquivo, "%.10g", m.dados[i][j]);
-            if (j + 1 < m.colunas) fputc(',', arquivo);
-        }
-        fputc('\n', arquivo);
+    gravar_cabecalho(arquivo, caminho, linhas, colunas);
+    size_t total = (size_t)linhas * colunas;
+    if (fwrite(v, sizeof(double), total, arquivo) != total) {
+        fprintf(stderr, "Erro ao gravar '%s': %s\n", caminho, strerror(errno));
+        exit(1);
     }
     fclose(arquivo);
 }
 
 /* >>>>> FUNCAO SEQUENCIAL (so o processo/thread principal) <<<<<<<<<< */
-/* So o principal, depois do join da escrita paralela.
-   Concatena 'quantidade' arquivos "<prefixo>.part0", "<prefixo>.part1", ...
-   no arquivo final 'caminho', na ordem, e apaga as partes. */
-void concatenar_partes_csv(const char *caminho, const char *prefixo, int quantidade) {
-    FILE *destino = fopen(caminho, "w");
-    if (!destino) {
+/* Grava a matriz inteira em binario. */
+void escrever_matriz_bin(const char *caminho, Matriz m) {
+    FILE *arquivo = fopen(caminho, "wb");
+    if (!arquivo) {
         fprintf(stderr, "Erro ao criar '%s': %s\n", caminho, strerror(errno));
         exit(1);
     }
-
-    char nome_parte[512];
-    char buffer[65536];   /* copia em blocos de 64 KiB (sem interpretar o texto) */
-    for (int p = 0; p < quantidade; p++) {
-        snprintf(nome_parte, sizeof(nome_parte), "%s.part%d", prefixo, p);
-
-        FILE *parte = fopen(nome_parte, "r");
-        if (!parte) {
-            fprintf(stderr, "Erro ao abrir '%s': %s\n", nome_parte, strerror(errno));
+    gravar_cabecalho(arquivo, caminho, m.linhas, m.colunas);
+    for (int i = 0; i < m.linhas; i++) {
+        if (fwrite(m.dados[i], sizeof(double), (size_t)m.colunas, arquivo) != (size_t)m.colunas) {
+            fprintf(stderr, "Erro ao gravar '%s': %s\n", caminho, strerror(errno));
             exit(1);
         }
-
-        size_t lidos;
-        while ((lidos = fread(buffer, 1, sizeof(buffer), parte)) > 0) {
-            fwrite(buffer, 1, lidos, destino);
-        }
-        fclose(parte);
-        remove(nome_parte);
     }
-    fclose(destino);
+    fclose(arquivo);
+}
+
+/* >>>>> FUNCAO SEQUENCIAL (so o processo/thread principal) <<<<<<<<<< */
+/* Antes da escrita paralela: cria o arquivo com o cabecalho e ja no
+   tamanho final. Depois cada worker grava o seu bloco com escrever_bloco_bin. */
+void criar_matriz_bin(const char *caminho, int linhas, int colunas) {
+    FILE *arquivo = fopen(caminho, "wb");
+    if (!arquivo) {
+        fprintf(stderr, "Erro ao criar '%s': %s\n", caminho, strerror(errno));
+        exit(1);
+    }
+    gravar_cabecalho(arquivo, caminho, linhas, colunas);
+    fflush(arquivo);
+    off_t tamanho = TAM_CABECALHO + (off_t)linhas * colunas * (off_t)sizeof(double);
+    if (ftruncate(fileno(arquivo), tamanho) != 0) {
+        fprintf(stderr, "Erro ao reservar '%s': %s\n", caminho, strerror(errno));
+        exit(1);
+    }
+    fclose(arquivo);
+}
+
+/* >>>>> FUNCAO EXECUTADA EM PARALELO (por cada processo/thread) <<<<< */
+/* Chamada por cada processo/thread na fase de escrita.
+   Grava as linhas [linha_inicio, linha_fim) de m DIRETO no arquivo final
+   (criado antes por criar_matriz_bin), na posicao de cada linha. Cada
+   worker abre o arquivo por conta propria e usa pwrite (escrita numa
+   posicao fixa, sem mover um cursor compartilhado), entao os workers nao
+   disputam nada e nao ha partes para juntar depois. */
+void escrever_bloco_bin(const char *caminho, Matriz m, int linha_inicio, int linha_fim) {
+    int fd = open(caminho, O_WRONLY);
+    if (fd < 0) {
+        fprintf(stderr, "Erro ao abrir '%s': %s\n", caminho, strerror(errno));
+        exit(1);
+    }
+    size_t bytes_linha = (size_t)m.colunas * sizeof(double);
+    for (int i = linha_inicio; i < linha_fim; i++) {
+        off_t posicao = TAM_CABECALHO + (off_t)i * (off_t)bytes_linha;
+        const char *dados = (const char *)m.dados[i];
+        size_t gravado = 0;
+        while (gravado < bytes_linha) {   /* pwrite pode gravar menos que o pedido */
+            ssize_t n = pwrite(fd, dados + gravado, bytes_linha - gravado, posicao + (off_t)gravado);
+            if (n < 0) {
+                if (errno == EINTR) continue;
+                fprintf(stderr, "Erro ao gravar '%s': %s\n", caminho, strerror(errno));
+                exit(1);
+            }
+            gravado += (size_t)n;
+        }
+    }
+    close(fd);
+}
+
+/* ---- Escolha do formato pela extensao ---- */
+
+/* >>>>> FUNCAO SEQUENCIAL (so o processo/thread principal) <<<<<<<<<< */
+/* .bin -> binario; qualquer outra extensao -> CSV. */
+Matriz ler_matriz(const char *caminho) {
+    return termina_com(caminho, ".bin") ? ler_matriz_bin(caminho) : ler_matriz_csv(caminho);
+}
+
+/* >>>>> FUNCAO SEQUENCIAL (so o processo/thread principal) <<<<<<<<<< */
+void escrever_matriz(const char *caminho, Matriz m) {
+    if (termina_com(caminho, ".bin")) escrever_matriz_bin(caminho, m);
+    else escrever_matriz_csv(caminho, m);
+}
+
+/* >>>>> FUNCAO SEQUENCIAL (so o processo/thread principal) <<<<<<<<<< */
+/* Entrada dos programas: "matriz_a" -> le matriz_a.bin ou matriz_a.csv.
+   Se os dois existirem, vale o MAIS RECENTE (ex.: a interface acabou de
+   gravar um CSV editado a mao por cima de um .bin antigo). Empate: .bin. */
+Matriz ler_entrada(const char *nome_base) {
+    char bin[512], csv[512];
+    snprintf(bin, sizeof(bin), "%s.bin", nome_base);
+    snprintf(csv, sizeof(csv), "%s.csv", nome_base);
+    struct stat info_bin, info_csv;
+    int tem_bin = stat(bin, &info_bin) == 0, tem_csv = stat(csv, &info_csv) == 0;
+    if (!tem_bin && !tem_csv) {
+        fprintf(stderr, "Erro: nem '%s' nem '%s' existem (gere as matrizes antes)\n", bin, csv);
+        exit(1);
+    }
+    if (tem_bin && tem_csv) {
+        int csv_mais_novo =
+            info_csv.st_mtim.tv_sec > info_bin.st_mtim.tv_sec ||
+            (info_csv.st_mtim.tv_sec == info_bin.st_mtim.tv_sec &&
+             info_csv.st_mtim.tv_nsec > info_bin.st_mtim.tv_nsec);
+        return csv_mais_novo ? ler_matriz_csv(csv) : ler_matriz_bin(bin);
+    }
+    return tem_bin ? ler_matriz_bin(bin) : ler_matriz_csv(csv);
 }
 
 /* >>>>> FUNCAO SEQUENCIAL (so o processo/thread principal) <<<<<<<<<< */
@@ -206,6 +345,40 @@ void concatenar_partes_csv(const char *caminho, const char *prefixo, int quantid
 void liberar_matriz(Matriz m) {
     for (int i = 0; i < m.linhas; i++) free(m.dados[i]);
     free(m.dados);
+}
+
+/* >>>>> FUNCAO SEQUENCIAL (so o processo/thread principal) <<<<<<<<<< */
+/* Achata a matriz num vetor unico row-major (linha i comeca em i*colunas). */
+double *matriz_para_contiguo(Matriz m) {
+    double *v = malloc((size_t)m.linhas * m.colunas * sizeof(double));
+    if (!v) {
+        fprintf(stderr, "Erro: sem memoria para %dx%d\n", m.linhas, m.colunas);
+        exit(1);
+    }
+    for (int i = 0; i < m.linhas; i++) {
+        memcpy(v + (size_t)i * m.colunas, m.dados[i], (size_t)m.colunas * sizeof(double));
+    }
+    return v;
+}
+
+/* >>>>> FUNCAO SEQUENCIAL (so o processo/thread principal) <<<<<<<<<< */
+/* Operacao inversa: copia o vetor row-major para uma Matriz com uma
+   alocacao por linha (formato esperado por escrever_matriz_csv). */
+Matriz matriz_de_contiguo(const double *v, int linhas, int colunas) {
+    Matriz m = {linhas, colunas, malloc((size_t)linhas * sizeof(double *))};
+    if (!m.dados) {
+        fprintf(stderr, "Erro: sem memoria para %dx%d\n", linhas, colunas);
+        exit(1);
+    }
+    for (int i = 0; i < linhas; i++) {
+        m.dados[i] = malloc((size_t)colunas * sizeof(double));
+        if (!m.dados[i]) {
+            fprintf(stderr, "Erro: sem memoria para %dx%d\n", linhas, colunas);
+            exit(1);
+        }
+        memcpy(m.dados[i], v + (size_t)i * colunas, (size_t)colunas * sizeof(double));
+    }
+    return m;
 }
 
 #define MAX_WORKERS 1024   /* limite de processos/threads aceitos */

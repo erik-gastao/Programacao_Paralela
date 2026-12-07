@@ -45,7 +45,7 @@ typedef struct {
     Matriz c;
     int linha_inicio;
     int linha_fim;
-    char nome_arquivo[64];   /* "resultado_pthreads.csv.partT" */
+    const char *arquivo;     /* resultado_pthreads.bin (o mesmo para todas) */
 } TarefaEscrita;
 
 /* Funcao executada por CADA thread de calculo (em paralelo).
@@ -74,11 +74,11 @@ static void *multiplicar_bloco(void *arg) {
 }
 
 /* Funcao executada por CADA thread de escrita (em paralelo).
-   Cada thread grava suas linhas num arquivo de parte proprio (sem lock);
-   as partes sao concatenadas depois na ordem certa. */
+   Cada thread grava suas linhas direto no arquivo final, numa regiao
+   diferente das outras (pwrite), sem lock e sem partes para juntar. */
 static void *escrever_bloco(void *arg) {
     TarefaEscrita *tarefa = (TarefaEscrita *)arg;
-    escrever_bloco_csv(tarefa->nome_arquivo, tarefa->c, tarefa->linha_inicio, tarefa->linha_fim);
+    escrever_bloco_bin(tarefa->arquivo, tarefa->c, tarefa->linha_inicio, tarefa->linha_fim);
     return NULL;
 }
 
@@ -112,8 +112,8 @@ int main(int argc, char *argv[]) {
     int num_threads = ler_num_workers(argc, argv, "threads", (nucleos > 0) ? (int)nucleos : 4);
 
     /* Leitura das entradas (fora da medicao de tempo). */
-    Matriz a = ler_matriz_csv("matriz_a.csv");
-    Matriz b = ler_matriz_csv("matriz_b.csv");
+    Matriz a = ler_entrada("matriz_a");
+    Matriz b = ler_entrada("matriz_b");
 
     if (a.colunas != b.linhas) {
         fprintf(stderr,
@@ -188,26 +188,27 @@ int main(int argc, char *argv[]) {
            num_threads, a.linhas, a.colunas, b.linhas, b.colunas, tempo_segundos);
     printf("Pthreads: escrevendo resultado em paralelo...\n");
 
-    const char *arquivo_resultado = "resultado_pthreads.csv";
+    const char *arquivo_resultado = "resultado_pthreads.bin";
     TarefaEscrita *tarefas_escrita = malloc(num_threads * sizeof(TarefaEscrita));
+    /* Arquivo final ja com cabecalho e tamanho certo. */
+    criar_matriz_bin(arquivo_resultado, c.linhas, c.colunas);
 
     /* >>>>>>>>>> FIM TRECHO SEQUENCIAL <<<<<<<<<<<<< */
 
     /* >>>>>>>>>> INICIO TRECHO PARALELO <<<<<<<<<<<< */
 
     /* Escrita. Reaproveita a mesma divisao de linhas do calculo: a thread t
-       grava as linhas que calculou em "resultado_pthreads.csv.partT". */
+       grava as linhas que calculou, na posicao delas em resultado_pthreads.bin. */
     for (int t = 0; t < num_threads; t++) {
         tarefas_escrita[t].c = c;
         tarefas_escrita[t].linha_inicio = tarefas[t].linha_inicio;
         tarefas_escrita[t].linha_fim = tarefas[t].linha_fim;
-        snprintf(tarefas_escrita[t].nome_arquivo, sizeof(tarefas_escrita[t].nome_arquivo),
-                 "%s.part%d", arquivo_resultado, t);
+        tarefas_escrita[t].arquivo = arquivo_resultado;
 
         /* Reusa o vetor 'threads': as anteriores ja terminaram (join). */
         criar_thread(&threads[t], escrever_bloco, &tarefas_escrita[t]);
     }
-    /* Espera todas as partes serem gravadas antes de concatenar. */
+    /* Espera todas as threads terminarem de gravar. */
     for (int t = 0; t < num_threads; t++) {
         esperar_thread(threads[t]);
     }
@@ -215,9 +216,6 @@ int main(int argc, char *argv[]) {
     /* >>>>>>>>>> FIM TRECHO PARALELO <<<<<<<<<<<<<<< */
 
     /* >>>>>>>>>> INICIO TRECHO SEQUENCIAL <<<<<<<<<< */
-
-    /* Junta part0, part1, ... na ordem e apaga as partes. */
-    concatenar_partes_csv(arquivo_resultado, arquivo_resultado, num_threads);
 
     printf("Pthreads: resultado escrito em '%s'\n", arquivo_resultado);
 

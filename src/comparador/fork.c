@@ -8,7 +8,7 @@
                                      mesmo tempo.
 
    Ordem dos trechos no main:
-     1. SEQUENCIAL: le os CSVs, divide em blocos, cria a area compartilhada;
+     1. SEQUENCIAL: le os resultados, divide em blocos, cria a area compartilhada;
      2. PARALELO:   cada filho compara um bloco de linhas; pai espera todos;
      3. SEQUENCIAL: soma as contagens parciais, imprime o relatorio.
 
@@ -41,7 +41,7 @@ int main(int argc, char *argv[]) {
     long nucleos = sysconf(_SC_NPROCESSORS_ONLN);
     int num_processos = ler_num_workers(argc, argv, "processos", (nucleos > 0) ? (int)nucleos : 4);
 
-    /* Le referencia + 3 resultados ANTES do fork (filhos herdam por COW). */
+    /* Le referencia + resultados dos 5 metodos ANTES do fork (filhos herdam por COW). */
     Resultado resultados[NUM_METODOS];
     Matriz referencia = carregar_resultados(resultados);
 
@@ -54,8 +54,8 @@ int main(int argc, char *argv[]) {
     dividir_em_blocos(referencia.linhas, num_processos, blocos);
 
     /* Memoria compartilhada para os filhos devolverem as contagens.
-       Slot do processo p: parciais[p * NUM_METODOS .. p * NUM_METODOS + 2]
-       (um Contagem para cada metodo: fork, pthreads, openmp). */
+       Slot do processo p: parciais[p * NUM_METODOS .. p * NUM_METODOS + NUM_METODOS - 1]
+       (um Contagem para cada metodo: fork, pthreads, openmp, mpi, cuda). */
     size_t tamanho_parciais = (size_t)num_processos * NUM_METODOS * sizeof(Contagem);
     Contagem *parciais = mmap(NULL, tamanho_parciais, PROT_READ | PROT_WRITE,
                               MAP_SHARED | MAP_ANONYMOUS, -1, 0);

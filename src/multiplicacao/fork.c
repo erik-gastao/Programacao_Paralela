@@ -126,8 +126,8 @@ int main(int argc, char *argv[]) {
     int num_processos = ler_num_workers(argc, argv, "processos", (nucleos > 0) ? (int)nucleos : 4);
 
     /* A e B carregadas no pai ANTES do fork: os filhos herdam (copy-on-write). */
-    Matriz a = ler_matriz_csv("matriz_a.csv");
-    Matriz b = ler_matriz_csv("matriz_b.csv");
+    Matriz a = ler_entrada("matriz_a");
+    Matriz b = ler_entrada("matriz_b");
 
     if (a.colunas != b.linhas) {
         fprintf(stderr,
@@ -201,23 +201,26 @@ int main(int argc, char *argv[]) {
 
     /* Monta uma Matriz "visao" sobre o buffer: c.dados[i] aponta para a
        linha i dentro do buffer compartilhado (nao copia dados). Permite
-       usar escrever_bloco_csv, que espera o formato Matriz. */
+       usar escrever_bloco_bin, que espera o formato Matriz. */
     Matriz c = {linhas_c, colunas_c, malloc(linhas_c * sizeof(double *))};
     for (int i = 0; i < linhas_c; i++) {
         c.dados[i] = buffer_c + (size_t)i * colunas_c;
     }
 
-    const char *arquivo_resultado = "resultado_fork.csv";
+    const char *arquivo_resultado = "resultado_fork.bin";
+    /* Arquivo final ja com cabecalho e tamanho certo: cada filho grava as
+       suas linhas direto na posicao delas. */
+    criar_matriz_bin(arquivo_resultado, linhas_c, colunas_c);
     fflush(stdout);   /* de novo: nao duplicar texto pendente nos filhos */
 
     /* >>>>>>>>>> FIM TRECHO SEQUENCIAL <<<<<<<<<<<<< */
 
     /* >>>>>>>>>> INICIO TRECHO PARALELO <<<<<<<<<<<< */
 
-    /* Escrita. Cada filho grava sua faixa de linhas num arquivo de parte
-       proprio; o pai so concatena no final, sem disputa de escrita entre
-       eles. (Aqui o filho so LE C, entao nem precisaria de memoria
-       compartilhada, mas o buffer ja e compartilhado de qualquer forma.) */
+    /* Escrita. Cada filho grava sua faixa de linhas no arquivo final, cada
+       um numa regiao diferente (pwrite), sem disputa entre eles. (Aqui o
+       filho so LE C, entao nem precisaria de memoria compartilhada, mas o
+       buffer ja e compartilhado de qualquer forma.) */
     for (int p = 0; p < num_processos; p++) {
         pid_t pid = fork();
         if (pid < 0) {
@@ -225,22 +228,17 @@ int main(int argc, char *argv[]) {
             exit(1);
         }
         if (pid == 0) {
-            /* --- filho p: grava "resultado_fork.csv.partP" --- */
-            char nome_parte[64];
-            snprintf(nome_parte, sizeof(nome_parte), "%s.part%d", arquivo_resultado, p);
-            escrever_bloco_csv(nome_parte, c, blocos[p].inicio, blocos[p].fim);
+            /* --- filho p: grava as suas linhas em resultado_fork.bin --- */
+            escrever_bloco_bin(arquivo_resultado, c, blocos[p].inicio, blocos[p].fim);
             _exit(0);
         }
     }
-    /* Pai espera todas as partes serem gravadas antes de concatenar. */
+    /* Pai espera todos os filhos terminarem de gravar. */
     esperar_filhos(num_processos);
 
     /* >>>>>>>>>> FIM TRECHO PARALELO <<<<<<<<<<<<<<< */
 
     /* >>>>>>>>>> INICIO TRECHO SEQUENCIAL <<<<<<<<<< */
-
-    /* Junta part0, part1, ... na ordem e apaga as partes. */
-    concatenar_partes_csv(arquivo_resultado, arquivo_resultado, num_processos);
 
     printf("Fork: resultado escrito em '%s'\n", arquivo_resultado);
 

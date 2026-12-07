@@ -1,0 +1,94 @@
+ADR — Trabalho 2: MPI e CUDA (Programação Paralela)
+
+Status: aceito (2026-12-06)
+
+Contexto
+O enunciado (docs/enunciado-trabalho2.md) pede a versão paralela de um problema com MPI ou CUDA,
+comparada à sequencial, com pelo menos três tamanhos de entrada, tempo médio de várias execuções,
+speedup, eficiência (MPI), comparação de blocos/threads e tempo de cópia CPU<->GPU (CUDA), e uma
+discussão ligada à Lei de Amdahl. O grupo reaproveita o problema do Trabalho 1 (multiplicação de
+matrizes) e implementa os DOIS modelos (o enunciado exige um).
+
+Decisões
+
+1. Problema: multiplicação de matrizes C = A x B, mesma entrada/saída do Trabalho 1 (CSV). A versão
+   sequencial é a referência de tempo e de resultado. Carga O(N^3) suficiente para medir.
+
+2. Seis métodos comparados: Sequencial, Fork, Pthreads, OpenMP, MPI e CUDA. As medições do Trabalho 1
+   foram refeitas com a mesma metodologia para que todos os modelos entrem nas mesmas tabelas e
+   gráficos (e na interface).
+
+3. Precisão: double em todas as versões. A RTX 2060 tem FP64 fraco (1/32 do FP32); isso limita o
+   speedup do CUDA e é ponto de discussão no relatório, não motivo para trocar para float (o
+   comparador exige resultado igual ao sequencial).
+
+4. O que entra no tempo medido:
+   - sempre: só o cálculo, sem ler/escrever CSV (igual ao Trabalho 1);
+   - MPI: inclui Bcast/Scatterv/Gatherv; o total é dividido em "calculo" (rank mais lento),
+     "comunicacao" (Bcast + Scatterv + Gatherv no rank 0; uma barreira antes do Gatherv tira dele a
+     espera) e "espera" (parado aguardando o rank mais lento), que somam o total. Contagens do MPI
+     são int: matriz com mais de INT_MAX elementos é recusada;
+   - CUDA: inclui cópia CPU->GPU, kernel e cópia GPU->CPU (cudaEvent); imprime as três parcelas.
+     Fora do tempo: alocação na GPU e o aquecimento (um lançamento de 1 bloco que carrega o módulo).
+   Cada programa imprime os extras como "| nome: X s", e a interface/bateria os lê da mesma linha.
+
+5. MPI: o rank 0 lê A e B; B inteira vai para todos (Bcast); as linhas de A são divididas em blocos
+   contíguos (resto nos primeiros ranks, rank pode ficar com 0 linhas) com Scatterv; cada rank calcula
+   suas linhas na ordem i-k-j (igual ao sequencial); Gatherv devolve C ao rank 0. Roda com
+   `mpirun --oversubscribe` porque os testes usam 8 e 16 processos (a máquina tem 6 núcleos).
+
+6. CUDA: uma thread por elemento de C (N^2 threads, milhões em N grande) em blocos b x b, b em
+   {8, 16, 32} (64/256/1024 threads por bloco; 1024 é o máximo do hardware). Dois kernels: ingênuo
+   (memória global) e tiling (memória compartilhada). O bloco muda ocupação e reuso, não o total de
+   threads. Arquitetura: sm_75 (RTX 2060, Turing). O tamanho do bloco e o kernel são argumentos de
+   linha de comando de cod_cuda.
+
+7. Corretude: o comparador passou a verificar cinco métodos (fork, pthreads, openmp, mpi, cuda).
+   Método ausente (não rodou) é "NAO EXECUTADO" e não reprova; sai com 1 se alguma divergência ou se
+   nenhum resultado existir. scripts/testar_corretude.sh roda cada método em várias configurações
+   sobre uma matriz 2x2 conhecida, N=3 e N=257. As entradas são inteiros de 0 a 99, então as somas
+   são exatas em double e a ordem de soma/FMA da GPU não gera divergência.
+
+8. Estatística: o enunciado pede MÉDIA, então a média (e o desvio padrão) é a métrica principal; a
+   mediana, o mínimo e o máximo continuam no resumo. Cada configuração roda 5 vezes.
+
+9. Workers de CPU/MPI nos testes: 2, 4, 6, 8 e 16. 6 = núcleos físicos da máquina (i5-9400F, sem
+   hyper-threading); 8 e 16 passam dos núcleos (oversubscription) e mostram a queda de desempenho.
+   Eficiência E = S/p só para CPU e MPI (o enunciado só a pede para MPI; para CUDA dividir por
+   milhares de cores não é informativo). Além dela, a interface mostra Karp-Flatt (fração serial
+   estimada, (1/S - 1/p)/(1 - 1/p)) para separar parte serial (Amdahl) de overhead.
+
+10. Dependências opcionais: sem mpicc/nvcc o Makefile pula cod_mpi/cod_cuda com um aviso, a bateria
+    pula esses métodos e a interface os esconde. scripts/instalar_dependencias.sh instala tudo
+    (CUDA só com --cuda; nunca o driver, que é o do Windows).
+
+11. Nome: título "Programação Paralela"; pasta de dados fora do projeto em ~/programacao_paralela/.
+    Repositório e pasta do projeto: ProgramacaoParalela (GitHub não aceita acentos).
+
+12. Precisão float no CUDA (opcional): cod_cuda aceita um 3º argumento double|float (padrão
+    double). Os kernels são templates C++, então double e float rodam o mesmo código. Objetivo:
+    mostrar que o FP64 fraco da RTX 2060 é o gargalo (float usa 64 unidades por SM, double 2).
+    float só é exato até 2^24 (N ~ 1700 com entradas 0..99), por isso grava
+    resultado_cuda_float.csv, que o comparador não confere. A corretude do float é testada em
+    N <= 257, onde ele é exato. scripts/demo_float.sh compara double x float em N = 10000.
+
+13. Formato binário e geração na GPU: as matrizes de entrada e os resultados passam de CSV para
+    um formato binário (cabeçalho "MATRIZB1" + linhas + colunas em int32 + doubles row-major).
+    Motivo: com N grande, converter texto <-> número dominava o tempo de cada execução (fora da
+    medição, mas deixava bateria e demonstração lentas); o binário é lido com um fread. CSV
+    continua aceito como entrada (programas escolhem pela extensão; se houver os dois, vale o mais
+    recente) e bin/converter_matriz converte. Fork, pthreads e OpenMP gravam o resultado em
+    paralelo direto no arquivo final (pwrite na posição de cada linha), sem arquivos de parte.
+    As matrizes são sorteadas na GPU (gerar_matriz_gpu, uma thread por elemento) com uma função
+    de hash (splitmix64) de (semente, matriz, posição), sem estado; gerar_matriz (CPU) usa a mesma
+    função e gera matrizes idênticas, para máquinas sem GPU. O tempo medido não muda: leitura e
+    escrita sempre ficaram fora dele.
+
+Hardware de referência
+Intel Core i5-9400F (6 núcleos, 6 threads), 15 GB de RAM (WSL2), NVIDIA GeForce RTX 2060 (12 GB,
+2176 CUDA cores, 34 SMs), Ubuntu 26.04 no WSL2, gcc 15.2, OpenMPI, CUDA 13.3.
+
+Consequências
+- WSL2 adiciona variação entre execuções (por isso média + desvio, e 5 repetições).
+- As cópias PCIe e a baixa taxa de FP64 da 2060 limitam o ganho do CUDA em N pequeno.
+- MPI numa máquina só mede o custo de comunicação por memória compartilhada, não por rede.

@@ -8,7 +8,7 @@
    comp_fork/comp_pthreads/comp_openmp executam em paralelo.
 
    Mesma tarefa de comp_fork/comp_pthreads/comp_openmp: toma
-   resultado_sequencial.csv como referencia e compara os outros 3 CSVs
+   resultado_sequencial.bin como referencia e compara os outros resultados
    contra ele, celula a celula, com o mesmo criterio e o mesmo relatorio
    (comparador.c). A diferenca e que aqui nao ha divisao em blocos: uma
    unica chamada a comparar_linhas percorre todas as linhas. Serve de
@@ -21,7 +21,7 @@
 #include "comparador.h"
 
 int main(void) {
-    /* Le referencia + 3 resultados (fora da medicao de tempo). */
+    /* Le referencia + resultados dos 5 metodos (fora da medicao de tempo). */
     Resultado resultados[NUM_METODOS];
     Matriz referencia = carregar_resultados(resultados);
 

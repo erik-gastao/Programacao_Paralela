@@ -12,14 +12,14 @@
 
    Serve de referencia de tempo (speedup = tempo_sequencial /
    tempo_paralelo) e de referencia de resultado para o comparador
-   (resultado_sequencial.csv).
+   (resultado_sequencial.bin).
 
    Fluxo:
-     1. le matriz_a.csv e matriz_b.csv (fora da medicao de tempo);
+     1. le matriz_a e matriz_b (.bin ou .csv) (fora da medicao de tempo);
      2. confere se A.colunas == B.linhas;
      3. trava o processo no nucleo 0 (afinidade);
      4. mede so o tempo de multiplicar();
-     5. grava o resultado em resultado_sequencial.csv (fora da medicao). */
+     5. grava o resultado em resultado_sequencial.bin (fora da medicao). */
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -55,8 +55,8 @@ static Matriz multiplicar(Matriz a, Matriz b) {
 
 int main(void) {
     /* Leitura das entradas (I/O, fora do tempo medido). */
-    Matriz a = ler_matriz_csv("matriz_a.csv");
-    Matriz b = ler_matriz_csv("matriz_b.csv");
+    Matriz a = ler_entrada("matriz_a");
+    Matriz b = ler_entrada("matriz_b");
 
     /* Produto so existe se colunas de A == linhas de B. */
     if (a.colunas != b.linhas) {
@@ -94,10 +94,10 @@ int main(void) {
 
     /* >>>>> INICIO TRECHO PARALELIZADO NAS OUTRAS VERSOES (escrita) <<<<< */
     /* Escrita do resultado inteiro num unico arquivo. */
-    escrever_matriz_csv("resultado_sequencial.csv", c);
+    escrever_matriz_bin("resultado_sequencial.bin", c);
     /* >>>>> FIM TRECHO PARALELIZADO NAS OUTRAS VERSOES (escrita) <<<<<<<< */
 
-    printf("Sequencial: resultado escrito em 'resultado_sequencial.csv'\n");
+    printf("Sequencial: resultado escrito em 'resultado_sequencial.bin'\n");
 
     /* Libera as tres matrizes (cada linha + vetor de ponteiros). */
     liberar_matriz(a);

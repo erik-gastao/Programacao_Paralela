@@ -1,0 +1,164 @@
+# CUDA com N grandes - 2026-12-06 22:51:44
+# GPU: NVIDIA GeForce RTX 2060, 12288 MiB
+# RAM do WSL: 25 GB; bloco 16x16, kernel tiling; 3 execucoes de cada
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/gerar_matriz_gpu 5000 5000 (execucao 1)
+Gerador (GPU): matriz_a.bin e matriz_b.bin 5000x5000, valores 0 a 99, semente 5000 | geracao: 0.002855 s | copia_d2h: 0.227446 s | escrita: 0.253188 s
+[codigo de saida: 0 | tempo total do processo: 0.922 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/cod_cuda 16 tiling double (execucao 1)
+CUDA: 5000x5000 * 5000x5000 (bloco 16x16, kernel tiling, precisao double, grade 313x313, 25080064 threads) -> tempo de multiplicacao: 1.278314 s | copia_h2d: 0.069407 s | kernel: 1.014241 s | copia_d2h: 0.194666 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.bin'
+[codigo de saida: 0 | tempo total do processo: 2.749 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/cod_cuda 16 tiling double (execucao 2)
+CUDA: 5000x5000 * 5000x5000 (bloco 16x16, kernel tiling, precisao double, grade 313x313, 25080064 threads) -> tempo de multiplicacao: 1.199469 s | copia_h2d: 0.052532 s | kernel: 0.973266 s | copia_d2h: 0.173672 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.bin'
+[codigo de saida: 0 | tempo total do processo: 2.589 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/cod_cuda 16 tiling double (execucao 3)
+CUDA: 5000x5000 * 5000x5000 (bloco 16x16, kernel tiling, precisao double, grade 313x313, 25080064 threads) -> tempo de multiplicacao: 1.260889 s | copia_h2d: 0.093199 s | kernel: 0.971741 s | copia_d2h: 0.195949 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.bin'
+[codigo de saida: 0 | tempo total do processo: 2.441 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/cod_cuda 16 tiling float (execucao 1)
+CUDA: 5000x5000 * 5000x5000 (bloco 16x16, kernel tiling, precisao float, grade 313x313, 25080064 threads) -> tempo de multiplicacao: 0.403329 s | copia_h2d: 0.025898 s | kernel: 0.322190 s | copia_d2h: 0.055241 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda_float.bin'
+[codigo de saida: 0 | tempo total do processo: 1.626 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/cod_cuda 16 tiling float (execucao 2)
+CUDA: 5000x5000 * 5000x5000 (bloco 16x16, kernel tiling, precisao float, grade 313x313, 25080064 threads) -> tempo de multiplicacao: 0.452889 s | copia_h2d: 0.033205 s | kernel: 0.322166 s | copia_d2h: 0.097517 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda_float.bin'
+[codigo de saida: 0 | tempo total do processo: 1.345 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/cod_cuda 16 tiling float (execucao 3)
+CUDA: 5000x5000 * 5000x5000 (bloco 16x16, kernel tiling, precisao float, grade 313x313, 25080064 threads) -> tempo de multiplicacao: 0.439802 s | copia_h2d: 0.053361 s | kernel: 0.327047 s | copia_d2h: 0.059394 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda_float.bin'
+[codigo de saida: 0 | tempo total do processo: 1.242 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/gerar_matriz_gpu 10000 10000 (execucao 1)
+Gerador (GPU): matriz_a.bin e matriz_b.bin 10000x10000, valores 0 a 99, semente 10000 | geracao: 0.007300 s | copia_d2h: 0.884876 s | escrita: 1.054628 s
+[codigo de saida: 0 | tempo total do processo: 2.384 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/cod_cuda 16 tiling double (execucao 1)
+CUDA: 10000x10000 * 10000x10000 (bloco 16x16, kernel tiling, precisao double, grade 625x625, 100000000 threads) -> tempo de multiplicacao: 8.849019 s | copia_h2d: 0.223816 s | kernel: 7.756491 s | copia_d2h: 0.868712 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.bin'
+[codigo de saida: 0 | tempo total do processo: 13.870 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/cod_cuda 16 tiling double (execucao 2)
+CUDA: 10000x10000 * 10000x10000 (bloco 16x16, kernel tiling, precisao double, grade 625x625, 100000000 threads) -> tempo de multiplicacao: 9.031753 s | copia_h2d: 0.305725 s | kernel: 7.841977 s | copia_d2h: 0.884051 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.bin'
+[codigo de saida: 0 | tempo total do processo: 14.077 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/cod_cuda 16 tiling double (execucao 3)
+CUDA: 10000x10000 * 10000x10000 (bloco 16x16, kernel tiling, precisao double, grade 625x625, 100000000 threads) -> tempo de multiplicacao: 8.849476 s | copia_h2d: 0.257493 s | kernel: 7.792512 s | copia_d2h: 0.799471 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.bin'
+[codigo de saida: 0 | tempo total do processo: 12.740 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/cod_cuda 16 tiling float (execucao 1)
+CUDA: 10000x10000 * 10000x10000 (bloco 16x16, kernel tiling, precisao float, grade 625x625, 100000000 threads) -> tempo de multiplicacao: 3.225068 s | copia_h2d: 0.149943 s | kernel: 2.590073 s | copia_d2h: 0.485052 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda_float.bin'
+[codigo de saida: 0 | tempo total do processo: 7.023 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/cod_cuda 16 tiling float (execucao 2)
+CUDA: 10000x10000 * 10000x10000 (bloco 16x16, kernel tiling, precisao float, grade 625x625, 100000000 threads) -> tempo de multiplicacao: 3.180130 s | copia_h2d: 0.145333 s | kernel: 2.625998 s | copia_d2h: 0.408799 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda_float.bin'
+[codigo de saida: 0 | tempo total do processo: 7.401 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/cod_cuda 16 tiling float (execucao 3)
+CUDA: 10000x10000 * 10000x10000 (bloco 16x16, kernel tiling, precisao float, grade 625x625, 100000000 threads) -> tempo de multiplicacao: 3.120332 s | copia_h2d: 0.140646 s | kernel: 2.570187 s | copia_d2h: 0.409499 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda_float.bin'
+[codigo de saida: 0 | tempo total do processo: 6.154 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/gerar_matriz_gpu 15000 15000 (execucao 1)
+Gerador (GPU): matriz_a.bin e matriz_b.bin 15000x15000, valores 0 a 99, semente 15000 | geracao: 0.016857 s | copia_d2h: 1.679813 s | escrita: 1.660780 s
+[codigo de saida: 0 | tempo total do processo: 3.994 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/cod_cuda 16 tiling double (execucao 1)
+CUDA: 15000x15000 * 15000x15000 (bloco 16x16, kernel tiling, precisao double, grade 938x938, 225240064 threads) -> tempo de multiplicacao: 28.990502 s | copia_h2d: 0.529835 s | kernel: 26.415447 s | copia_d2h: 2.045219 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.bin'
+[codigo de saida: 0 | tempo total do processo: 41.464 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/cod_cuda 16 tiling double (execucao 2)
+CUDA: 15000x15000 * 15000x15000 (bloco 16x16, kernel tiling, precisao double, grade 938x938, 225240064 threads) -> tempo de multiplicacao: 29.889717 s | copia_h2d: 0.558887 s | kernel: 26.600684 s | copia_d2h: 2.730146 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.bin'
+[codigo de saida: 0 | tempo total do processo: 43.805 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/cod_cuda 16 tiling double (execucao 3)
+CUDA: 15000x15000 * 15000x15000 (bloco 16x16, kernel tiling, precisao double, grade 938x938, 225240064 threads) -> tempo de multiplicacao: 29.155961 s | copia_h2d: 0.487393 s | kernel: 26.904164 s | copia_d2h: 1.764403 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.bin'
+[codigo de saida: 0 | tempo total do processo: 42.345 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/cod_cuda 16 tiling float (execucao 1)
+CUDA: 15000x15000 * 15000x15000 (bloco 16x16, kernel tiling, precisao float, grade 938x938, 225240064 threads) -> tempo de multiplicacao: 10.291799 s | copia_h2d: 0.391277 s | kernel: 9.021562 s | copia_d2h: 0.878960 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda_float.bin'
+[codigo de saida: 0 | tempo total do processo: 21.845 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/cod_cuda 16 tiling float (execucao 2)
+CUDA: 15000x15000 * 15000x15000 (bloco 16x16, kernel tiling, precisao float, grade 938x938, 225240064 threads) -> tempo de multiplicacao: 10.503924 s | copia_h2d: 0.471299 s | kernel: 9.081283 s | copia_d2h: 0.951342 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda_float.bin'
+[codigo de saida: 0 | tempo total do processo: 18.688 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/cod_cuda 16 tiling float (execucao 3)
+CUDA: 15000x15000 * 15000x15000 (bloco 16x16, kernel tiling, precisao float, grade 938x938, 225240064 threads) -> tempo de multiplicacao: 10.432295 s | copia_h2d: 0.293986 s | kernel: 9.168745 s | copia_d2h: 0.969564 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda_float.bin'
+[codigo de saida: 0 | tempo total do processo: 17.735 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/gerar_matriz_gpu 20000 20000 (execucao 1)
+Gerador (GPU): matriz_a.bin e matriz_b.bin 20000x20000, valores 0 a 99, semente 20000 | geracao: 0.028918 s | copia_d2h: 3.106952 s | escrita: 6.344371 s
+[codigo de saida: 0 | tempo total do processo: 10.149 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/cod_cuda 16 tiling double (execucao 1)
+CUDA: 20000x20000 * 20000x20000 (bloco 16x16, kernel tiling, precisao double, grade 1250x1250, 400000000 threads) -> tempo de multiplicacao: 67.436774 s | copia_h2d: 1.063016 s | kernel: 62.824254 s | copia_d2h: 3.549504 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.bin'
+[codigo de saida: 0 | tempo total do processo: 100.056 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/cod_cuda 16 tiling double (execucao 2)
+CUDA: 20000x20000 * 20000x20000 (bloco 16x16, kernel tiling, precisao double, grade 1250x1250, 400000000 threads) -> tempo de multiplicacao: 67.800531 s | copia_h2d: 1.332297 s | kernel: 62.848570 s | copia_d2h: 3.619665 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.bin'
+[codigo de saida: 0 | tempo total do processo: 114.587 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/cod_cuda 16 tiling double (execucao 3)
+CUDA: 20000x20000 * 20000x20000 (bloco 16x16, kernel tiling, precisao double, grade 1250x1250, 400000000 threads) -> tempo de multiplicacao: 68.102811 s | copia_h2d: 1.047554 s | kernel: 63.214598 s | copia_d2h: 3.840659 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda.bin'
+[codigo de saida: 0 | tempo total do processo: 110.075 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/cod_cuda 16 tiling float (execucao 1)
+CUDA: 20000x20000 * 20000x20000 (bloco 16x16, kernel tiling, precisao float, grade 1250x1250, 400000000 threads) -> tempo de multiplicacao: 23.561839 s | copia_h2d: 0.540763 s | kernel: 21.458943 s | copia_d2h: 1.562133 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda_float.bin'
+[codigo de saida: 0 | tempo total do processo: 61.692 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/cod_cuda 16 tiling float (execucao 2)
+CUDA: 20000x20000 * 20000x20000 (bloco 16x16, kernel tiling, precisao float, grade 1250x1250, 400000000 threads) -> tempo de multiplicacao: 23.839569 s | copia_h2d: 0.471090 s | kernel: 21.544426 s | copia_d2h: 1.824053 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda_float.bin'
+[codigo de saida: 0 | tempo total do processo: 55.179 s]
+
+$ /mnt/c/Trabalho1_Programacao_Paralela/bin/cod_cuda 16 tiling float (execucao 3)
+CUDA: 20000x20000 * 20000x20000 (bloco 16x16, kernel tiling, precisao float, grade 1250x1250, 400000000 threads) -> tempo de multiplicacao: 23.891226 s | copia_h2d: 0.558026 s | kernel: 21.555631 s | copia_d2h: 1.777569 s
+CUDA: escrevendo resultado...
+CUDA: resultado escrito em 'resultado_cuda_float.bin'
+[codigo de saida: 0 | tempo total do processo: 61.397 s]
+
